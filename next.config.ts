@@ -1,0 +1,49 @@
+import type { NextConfig } from "next";
+
+const isPreview = process.env.VERCEL_ENV === "preview";
+
+// Vercel's preview toolbar (comments, share) loads from vercel.live on preview
+// deployments only, so it is allowed there and nowhere else.
+const toolbar = isPreview ? " https://vercel.live" : "";
+
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${toolbar}`,
+  `style-src 'self' 'unsafe-inline'${toolbar}`,
+  `img-src 'self' data: blob:${isPreview ? " https://vercel.live https://vercel.com" : ""}`,
+  `font-src 'self'${isPreview ? " https://vercel.live https://assets.vercel.com" : ""}`,
+  `connect-src 'self'${isPreview ? " https://vercel.live wss://ws-us3.pusher.com" : ""}`,
+  `frame-src ${isPreview ? "https://vercel.live" : "'none'"}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self' mailto:",
+  "object-src 'none'",
+].join("; ");
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  reactStrictMode: true,
+  images: {
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 85],
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: csp },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+          },
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;
