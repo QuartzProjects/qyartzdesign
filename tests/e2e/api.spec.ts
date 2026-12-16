@@ -64,7 +64,7 @@ test.describe("enquiry API", () => {
     });
     expect(res.status()).toBe(422);
     const json = await res.json();
-    expect(Object.keys(json.errors).sort()).toEqual(["budget", "email", "location", "message", "name", "phone", "projectType"]);
+    expect(Object.keys(json.errors).toSorted()).toEqual(["budget", "email", "location", "message", "name", "phone", "projectType"]);
   });
 
   test("honeypot submissions look successful but are dropped", async ({ request }) => {

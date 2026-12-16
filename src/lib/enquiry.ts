@@ -48,7 +48,9 @@ export const HONEYPOT_FIELD = "company_website";
 
 // Control characters (other than tab/newline in the message) have no place in a
 // form like this and are a classic header-injection vector.
+// oxlint-disable-next-line no-control-regex -- matching control characters is the point
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
+// oxlint-disable-next-line no-control-regex -- as above
 const SINGLE_LINE_CONTROL = /[\u0000-\u001F\u007F]/;
 const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
 const PHONE = /^\+?[0-9][0-9 ().-]{5,}$/;

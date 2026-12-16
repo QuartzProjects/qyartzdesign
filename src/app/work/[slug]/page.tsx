@@ -73,10 +73,10 @@ export default async function ProjectPage({ params }: Props) {
         </div>
 
         <div className="project-body wrap">
-          <div className="prose" data-reveal>
+          <div className="prose">
             <p>{project.summary}</p>
           </div>
-          <dl className="facts" data-reveal>
+          <dl className="facts">
             <div>
               <dt>Sector</dt>
               <dd>{project.sector}</dd>
@@ -117,7 +117,7 @@ export default async function ProjectPage({ params }: Props) {
       </article>
 
       <section className="more-work wrap" aria-labelledby="more-heading">
-        <h2 id="more-heading" className="section-heading" data-reveal>
+        <h2 id="more-heading" className="section-heading">
           More work
         </h2>
         <WorkGrid items={others} columns={3} />

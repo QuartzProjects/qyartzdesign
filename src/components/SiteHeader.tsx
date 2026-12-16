@@ -42,9 +42,11 @@ export function SiteHeader() {
   }, []);
 
   // Close the menu whenever the route changes (e.g. browser back button).
-  useEffect(() => {
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     const root = document.documentElement;

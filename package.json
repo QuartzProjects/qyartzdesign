@@ -2,14 +2,15 @@
   "name": "quartz-projects",
   "version": "1.0.0",
   "private": true,
-  "description": "Quartz Projects — interiors with a golden thread. Marketing site for designbyquartz.com.",
+  "description": "Quartz Projects \u2014 interiors with a golden thread. Marketing site for designbyquartz.com.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test --trace off",
-    "test:load": "node scripts/load-test.mjs"
+    "test:load": "node scripts/load-test.mjs",
+    "lint": "oxlint --deny-warnings && tsc --noEmit"
   },
   "engines": {
     "node": ">=20.9"
@@ -25,6 +26,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "oxlint": "^1.98.0",
     "playwright-core": "^1.63.0",
     "typescript": "^7.0.2"
   }

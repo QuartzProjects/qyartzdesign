@@ -15,7 +15,7 @@ export function CtaBand({
 }) {
   return (
     <section className="cta-band" aria-labelledby="cta-heading">
-      <div className="cta-band__inner wrap" data-reveal>
+      <div className="cta-band__inner wrap">
         <Image className="cta-band__mark" src={logoMark} alt="" width={73} height={76} sizes="73px" quality={85} />
         <h2 id="cta-heading" className="cta-band__heading">
           {heading}

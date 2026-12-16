@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 
-import { RevealObserver } from "@/components/RevealObserver";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { site, siteUrl } from "@/lib/site";
@@ -69,8 +68,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-GB" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
-        {/* Marks the page as scripted before first paint, so reveal-on-scroll
-            styles never hide content from visitors without JavaScript. */}
+        {/* Marks the page as scripted before first paint, so controls that need
+            JavaScript can be hidden from visitors who don't have it. */}
         <script
           dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
         />
@@ -88,7 +87,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
-        <RevealObserver />
       </body>
     </html>
   );

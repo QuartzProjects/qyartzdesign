@@ -258,7 +258,7 @@ test.describe("enquiry form", () => {
     });
     expect(res.status()).toBe(422);
     const { errors } = await res.json();
-    expect(Object.keys(errors).sort()).toEqual(["email", "message", "name"]);
+    expect(Object.keys(errors).toSorted()).toEqual(["email", "message", "name"]);
   });
 
   test("message counter tracks length and flags messages that are too long", async ({ page }) => {

@@ -105,7 +105,7 @@ async function main() {
   let failures = 0;
   console.log("\nkind    requests   rps     p50ms   p95ms   p99ms   max ms  statuses");
   for (const [kind, s] of stats) {
-    const sorted = [...s.lat].sort((a, b) => a - b);
+    const sorted = [...s.lat].toSorted((a, b) => a - b);
     total += sorted.length;
     failures += s.failures;
     console.log(

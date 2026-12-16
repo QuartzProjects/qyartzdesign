@@ -32,7 +32,7 @@ test.describe("SEO, sharing and headers", () => {
   test("sitemap lists every public page and each one loads", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-    expect(urls.sort()).toEqual(routes.filter((r) => r !== "/enquire/thank-you").sort());
+    expect(urls.toSorted()).toEqual(routes.filter((r) => r !== "/enquire/thank-you").toSorted());
     for (const path of urls) expect((await request.get(path)).status(), path).toBe(200);
   });
 

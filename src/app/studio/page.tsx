@@ -60,10 +60,10 @@ export default function StudioPage() {
       </div>
 
       <section className="split wrap" aria-labelledby="approach-heading">
-        <h2 id="approach-heading" className="split__heading" data-reveal>
+        <h2 id="approach-heading" className="split__heading">
           A golden thread from first sketch to finished room.
         </h2>
-        <div className="prose" data-reveal>
+        <div className="prose">
           <p>
             Every project starts with how a space will be used: how you live at home, how customers move
             through a shop, how a team works through the day. Layout comes first, then light, then the
@@ -77,12 +77,12 @@ export default function StudioPage() {
       </section>
 
       <section className="process wrap" aria-labelledby="process-heading">
-        <h2 id="process-heading" className="section-heading" data-reveal>
+        <h2 id="process-heading" className="section-heading">
           How we work
         </h2>
         <ol className="process__list">
-          {steps.map((step, i) => (
-            <li key={step.title} className="service" data-reveal style={{ "--i": i } as React.CSSProperties}>
+          {steps.map((step) => (
+            <li key={step.title} className="service">
               <span className="service__numeral" aria-hidden="true">
                 {step.numeral}
               </span>

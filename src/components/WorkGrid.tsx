@@ -15,8 +15,8 @@ export function WorkGrid({
   const Heading = `h${headingLevel}` as const;
   return (
     <ul className={`work-grid${columns === 3 ? " work-grid--3" : ""}`}>
-      {items.map((project, i) => (
-        <li key={project.slug} className="work-card" data-reveal style={{ "--i": i } as React.CSSProperties}>
+      {items.map((project) => (
+        <li key={project.slug} className="work-card">
           <Link href={`/work/${project.slug}`} className="work-card__link">
             <span className="work-card__media">
               <Image

@@ -37,8 +37,8 @@ export default function HomePage() {
 
       <section id="services" className="services wrap" aria-label="Services">
         <ol className="services__list">
-          {services.map((service, i) => (
-            <li key={service.key} className="service" data-reveal style={{ "--i": i } as React.CSSProperties}>
+          {services.map((service) => (
+            <li key={service.key} className="service">
               <span className="service__numeral" aria-hidden="true">
                 {service.numeral}
               </span>
@@ -50,7 +50,7 @@ export default function HomePage() {
       </section>
 
       <section id="work" className="work wrap" aria-labelledby="work-heading">
-        <h2 id="work-heading" className="section-heading" data-reveal>
+        <h2 id="work-heading" className="section-heading">
           Selected work
         </h2>
         <WorkGrid items={projects} />

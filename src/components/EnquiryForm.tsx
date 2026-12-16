@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   HONEYPOT_FIELD,
@@ -47,6 +47,8 @@ const empty: Enquiry = {
   message: "",
 };
 
+const noopSubscribe = () => () => {};
+
 function firstName(name: string) {
   return name.split(" ")[0] || name;
 }
@@ -54,7 +56,8 @@ function firstName(name: string) {
 export function EnquiryForm({ defaultType = "" }: { defaultType?: string }) {
   const uid = useId();
   const id = (field: string) => `${uid}-${field}`;
-  const [hydrated, setHydrated] = useState(false);
+  // false while server rendering and hydrating, true once the form is interactive.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [values, setValues] = useState<Enquiry>(() => ({
     ...empty,
     projectType: projectTypes.some((t) => t.value === defaultType) ? (defaultType as Enquiry["projectType"]) : "",
@@ -70,8 +73,6 @@ export function EnquiryForm({ defaultType = "" }: { defaultType?: string }) {
   const alertRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const inFlight = useRef(false);
-
-  useEffect(() => setHydrated(true), []);
 
   useEffect(() => {
     if (status.kind === "sent" || status.kind === "handoff") doneRef.current?.focus();
@@ -425,7 +426,6 @@ export function EnquiryForm({ defaultType = "" }: { defaultType?: string }) {
                 value={type.value}
                 required
                 checked={values.projectType === type.value}
-                aria-invalid={invalid("projectType")}
                 onChange={(e) => update("projectType", e.target.value)}
                 onBlur={() => blur("projectType")}
               />
