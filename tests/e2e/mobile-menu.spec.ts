@@ -44,7 +44,8 @@ test.describe("mobile menu @mobile", () => {
       ["Journal", /\/journal$/, "h1"],
       ["Enquire", /\/enquire$/, "h1"],
       ["Work", /\/#work$/, "#work"],
-      ["Services", /\/#services$/, "#services"],
+      ["Interior Design", /\/interior-design$/, "h1"],
+      ["3D Design", /\/3d-design$/, "h1"],
     ];
     await page.goto("/studio");
     for (const [label, url, target] of cases) {

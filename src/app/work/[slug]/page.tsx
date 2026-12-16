@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 
 import { CtaBand } from "@/components/CtaBand";
 import { WorkGrid } from "@/components/WorkGrid";
-import { getProject, projects, services, site } from "@/lib/site";
+import { cover, getProject, projects } from "@/lib/projects";
+import { services } from "@/lib/services";
+import { site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,6 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) return {};
+  const image = cover(project);
   return {
     title: project.title,
     description: project.summary,
@@ -26,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: `${project.title} · ${site.name}`,
       description: project.summary,
-      images: [{ url: project.image.src, width: project.image.width, height: project.image.height, alt: project.alt }],
+      images: [{ url: image.src.src, width: image.src.width, height: image.src.height, alt: image.alt }],
     },
   };
 }
@@ -39,7 +42,8 @@ export default async function ProjectPage({ params }: Props) {
   const index = projects.indexOf(project);
   const prev = projects[(index - 1 + projects.length) % projects.length];
   const next = projects[(index + 1) % projects.length];
-  const service = services.find((s) => s.key === project.service);
+  const image = cover(project);
+  const projectServices = services.filter((s) => project.services.includes(s.key));
   const others = projects.filter((p) => p.slug !== project.slug).slice(0, 3);
 
   return (
@@ -57,17 +61,17 @@ export default async function ProjectPage({ params }: Props) {
         </header>
 
         <div
-          className={`project-media wrap-wide${project.image.height > project.image.width ? " project-media--portrait" : ""}`}
+          className={`project-media wrap-wide${image.src.height > image.src.width ? " project-media--portrait" : ""}`}
         >
           <Image
-            src={project.image}
-            alt={project.alt}
+            src={image.src}
+            alt={image.alt}
             loading="eager"
             fetchPriority="high"
             placeholder="blur"
             quality={85}
             sizes={
-              project.image.height > project.image.width ? "(min-width: 900px) 760px, 90vw" : "(min-width: 1440px) 1296px, 90vw"
+              image.src.height > image.src.width ? "(min-width: 900px) 760px, 90vw" : "(min-width: 1440px) 1296px, 90vw"
             }
           />
         </div>
@@ -81,12 +85,18 @@ export default async function ProjectPage({ params }: Props) {
               <dt>Sector</dt>
               <dd>{project.sector}</dd>
             </div>
-            {service && (
-              <div>
-                <dt>Service</dt>
-                <dd>{service.title}</dd>
-              </div>
-            )}
+            <div>
+              <dt>{projectServices.length > 1 ? "Services" : "Service"}</dt>
+              <dd>
+                <ul>
+                  {projectServices.map((s) => (
+                    <li key={s.key}>
+                      <Link href={s.href}>{s.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
             <div>
               <dt>Scope</dt>
               <dd>
@@ -126,7 +136,7 @@ export default async function ProjectPage({ params }: Props) {
       <CtaBand
         heading="Planning something similar?"
         action="Start a conversation"
-        href={`/enquire?type=${project.service}`}
+        href={`/enquire?type=${project.services[0]}`}
       />
     </>
   );

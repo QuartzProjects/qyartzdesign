@@ -1,7 +1,10 @@
 import type { Page } from "@playwright/test";
 
+export const servicePaths = ["/interior-design", "/retail-commercial", "/3d-design"];
+
 export const routes = [
   "/",
+  ...servicePaths,
   "/studio",
   "/journal",
   "/enquire",
@@ -10,6 +13,8 @@ export const routes = [
   "/work/tech-accessories-store",
   "/work/period-office",
   "/work/residential-refurbishment",
+  "/work/hostel-coffee-bar",
+  "/work/hostel-corridor-bar",
 ];
 
 export const viewports = [

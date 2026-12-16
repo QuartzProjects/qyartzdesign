@@ -54,6 +54,7 @@ export const viewport: Viewport = {
 const organisationJsonLd = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
+  "@id": `${siteUrl()}/#business`,
   name: site.name,
   description: site.description,
   url: siteUrl(),

@@ -64,9 +64,11 @@ test.describe("links and navigation", () => {
     await expect(page).toHaveURL(/\/#work$/);
     await expect(page.locator("#work")).toBeInViewport();
 
-    await nav.getByRole("link", { name: "Services" }).click();
-    await expect(page).toHaveURL(/\/#services$/);
-    await expect(page.locator("#services")).toBeInViewport();
+    // "Services" opens a menu of the three service pages.
+    await nav.getByText("Services", { exact: true }).click();
+    await nav.getByRole("link", { name: /Retail & Commercial/ }).click();
+    await expect(page).toHaveURL(/\/retail-commercial$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("perform");
 
     await page.getByRole("link", { name: "Quartz Projects, home" }).first().click();
     await expect(page).toHaveURL(/\/$/);
@@ -91,7 +93,15 @@ test.describe("links and navigation", () => {
     await expect(page).toHaveURL(/\/work\/tech-accessories-store$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tech Accessories Store");
 
-    const order = ["period-office", "residential-refurbishment", "boutique-fit-out", "tech-accessories-store"];
+    // Next/previous run through every project in order, then wrap around.
+    const order = [
+      "period-office",
+      "residential-refurbishment",
+      "hostel-coffee-bar",
+      "hostel-corridor-bar",
+      "boutique-fit-out",
+      "tech-accessories-store",
+    ];
     for (const slug of order) {
       await page.getByRole("link", { name: /^Next →/ }).click();
       await expect(page).toHaveURL(new RegExp(`/work/${slug}$`));
@@ -165,7 +175,9 @@ test.describe("links and navigation", () => {
       await page.keyboard.press("Tab");
       const outline = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement;
-        const s = getComputedStyle(el);
+        // A stretched link draws its ring on the ::after overlay that covers the whole card.
+        const own = getComputedStyle(el);
+        const s = own.outlineStyle === "none" ? getComputedStyle(el, "::after") : own;
         return { style: s.outlineStyle, width: parseFloat(s.outlineWidth), tag: el.tagName };
       });
       expect(outline.style, `focus ring on tab stop ${i + 1} (${outline.tag})`).not.toBe("none");

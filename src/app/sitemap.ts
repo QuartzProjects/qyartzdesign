@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
 
-import { projects, siteUrl } from "@/lib/site";
+import { projects } from "@/lib/projects";
+import { services } from "@/lib/services";
+import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
-  const pages = ["", "/studio", "/journal", "/enquire"].map((path) => ({
+  const pages = ["", ...services.map((s) => s.href), "/studio", "/journal", "/enquire"].map((path) => ({
     url: `${base}${path}`,
     changeFrequency: "monthly" as const,
     priority: path === "" ? 1 : 0.7,

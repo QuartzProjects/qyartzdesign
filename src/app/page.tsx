@@ -4,7 +4,8 @@ import Link from "next/link";
 import heroImage from "@/assets/hero-bar-dining.jpg";
 import { CtaBand } from "@/components/CtaBand";
 import { WorkGrid } from "@/components/WorkGrid";
-import { projects, services } from "@/lib/site";
+import { projects } from "@/lib/projects";
+import { services } from "@/lib/services";
 
 export default function HomePage() {
   return (
@@ -38,11 +39,18 @@ export default function HomePage() {
       <section id="services" className="services wrap" aria-label="Services">
         <ol className="services__list">
           {services.map((service) => (
-            <li key={service.key} className="service">
+            <li key={service.key} className="service service--link">
               <span className="service__numeral" aria-hidden="true">
                 {service.numeral}
               </span>
-              <h2 className="service__title">{service.title}</h2>
+              <h2 className="service__title">
+                <Link href={service.href} className="service__link">
+                  {service.title}
+                  <span className="service__arrow" aria-hidden="true">
+                    →
+                  </span>
+                </Link>
+              </h2>
               <p className="service__summary">{service.summary}</p>
             </li>
           ))}
@@ -53,7 +61,7 @@ export default function HomePage() {
         <h2 id="work-heading" className="section-heading">
           Selected work
         </h2>
-        <WorkGrid items={projects} />
+        <WorkGrid items={projects.slice(0, 4)} />
       </section>
 
       <CtaBand />

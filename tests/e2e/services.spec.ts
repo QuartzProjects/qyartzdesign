@@ -1,0 +1,179 @@
+import { expect, test } from "@playwright/test";
+
+import { servicePaths, trackErrors } from "./helpers";
+
+const expected: Record<string, { h1: RegExp; type: string; title: RegExp; keyword: RegExp }> = {
+  "/interior-design": { h1: /lived/, type: "interior-design", title: /Interior Design/, keyword: /interior design/i },
+  "/retail-commercial": { h1: /perform/, type: "retail-commercial", title: /Shop Design/, keyword: /shop design/i },
+  "/3d-design": { h1: /photoreal 3D/, type: "3d-design", title: /3D/, keyword: /3D/ },
+};
+
+type JsonLdNode = { "@type": string; [key: string]: unknown };
+
+async function structuredData(page: import("@playwright/test").Page): Promise<JsonLdNode[]> {
+  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+  return blocks.flatMap((text) => {
+    const json = JSON.parse(text);
+    return json["@graph"] ?? [json];
+  });
+}
+
+test.describe("service pages", () => {
+  for (const path of servicePaths) {
+    test(`${path} has every section, its own metadata and Service schema`, async ({ page }) => {
+      const errors = trackErrors(page);
+      const want = expected[path]!;
+      const res = await page.goto(path);
+      expect(res?.status()).toBe(200);
+
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(want.h1);
+      await expect(page).toHaveTitle(want.title);
+      const description = await page.locator('meta[name="description"]').getAttribute("content");
+      expect(description).toMatch(want.keyword);
+      expect(description!.length).toBeLessThanOrEqual(170);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${path}$`));
+
+      // Hero image is fetched first and never lazy.
+      const hero = page.locator(".service-media img").first();
+      await expect(hero).toHaveAttribute("fetchpriority", "high");
+      expect(await hero.getAttribute("loading")).not.toBe("lazy");
+
+      // What's included, 3–4 projects, FAQ and a call to action.
+      await expect(page.locator(".included__item")).toHaveCount(6);
+      const tiles = await page.locator("section:has(#work-heading) .work-card").count();
+      expect(tiles).toBeGreaterThanOrEqual(3);
+      expect(tiles).toBeLessThanOrEqual(4);
+      const faqs = page.locator(".faq__item");
+      expect(await faqs.count()).toBeGreaterThanOrEqual(4);
+      await expect(page.locator(".cta-band .button")).toHaveAttribute("href", `/enquire?type=${want.type}`);
+      await expect(page.getByRole("link", { name: "Begin your project" })).toHaveAttribute(
+        "href",
+        `/enquire?type=${want.type}`,
+      );
+
+      // The two other services are one click away.
+      const related = page.getByRole("navigation", { name: "Also from the studio" }).getByRole("link");
+      await expect(related).toHaveCount(2);
+
+      const nodes = await structuredData(page);
+      const service = nodes.find((n) => n["@type"] === "Service")!;
+      expect(service.name).toBeTruthy();
+      expect(service.url).toMatch(new RegExp(`${path}$`));
+      expect((service.provider as { "@id": string })["@id"]).toMatch(/#business$/);
+      const faq = nodes.find((n) => n["@type"] === "FAQPage")!;
+      expect((faq.mainEntity as unknown[]).length).toBe(await faqs.count());
+      expect(nodes.some((n) => n["@type"] === "BreadcrumbList")).toBe(true);
+
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("titles and descriptions are unique across the service pages", async ({ page }) => {
+    const seen = new Set<string>();
+    for (const path of servicePaths) {
+      await page.goto(path);
+      const title = await page.title();
+      const description = (await page.locator('meta[name="description"]').getAttribute("content"))!;
+      expect(seen.has(title)).toBe(false);
+      expect(seen.has(description)).toBe(false);
+      seen.add(title).add(description);
+    }
+  });
+
+  test("FAQ answers open and close by mouse and keyboard", async ({ page }) => {
+    await page.goto("/interior-design");
+    const first = page.locator(".faq__item").first();
+    const question = first.locator("summary");
+    const answer = first.locator(".faq__answer");
+    await expect(answer).toBeHidden();
+    await question.click();
+    await expect(answer).toBeVisible();
+    await question.click();
+    await expect(answer).toBeHidden();
+    await question.focus();
+    await page.keyboard.press("Enter");
+    await expect(answer).toBeVisible();
+    // Several answers can be open at once.
+    await page.locator(".faq__item").nth(1).locator("summary").click();
+    await expect(answer).toBeVisible();
+    const box = await question.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test("home page service cards link to their pages, across the whole card", async ({ page }) => {
+    await page.goto("/");
+    const cards = page.locator(".service--link");
+    await expect(cards).toHaveCount(3);
+    for (const [i, path] of servicePaths.entries()) {
+      await page.goto("/");
+      const card = page.locator(".service--link").nth(i);
+      await expect(card.getByRole("link")).toHaveAttribute("href", path);
+      // Click on the summary text, not the title: the whole card is the target. The
+      // stretched link sits over the text, so click by position the way a person would.
+      await card.scrollIntoViewIfNeeded();
+      const box = (await card.locator(".service__summary").boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+    }
+  });
+
+  test("Services menu: opens, lists the pages, closes on Escape and outside click", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/studio");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const toggle = nav.locator("summary", { hasText: "Services" });
+    const panel = nav.locator(".nav-services__panel");
+    await expect(panel).toBeHidden();
+
+    await toggle.click();
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("link")).toHaveCount(3);
+    for (const link of await panel.getByRole("link").all()) {
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    // Keyboard: Enter opens it, Tab moves into the links.
+    await page.keyboard.press("Enter");
+    await expect(panel).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(panel.getByRole("link").first()).toBeFocused();
+
+    await page.mouse.click(700, 600);
+    await expect(panel).toBeHidden();
+
+    await toggle.click();
+    await panel.getByRole("link", { name: /3D Design/ }).click();
+    await expect(page).toHaveURL(/\/3d-design$/);
+    await expect(panel).toBeHidden();
+    await expect(toggle).toHaveClass(/is-current/);
+    await toggle.click();
+    await expect(panel.getByRole("link", { name: /3D Design/ })).toHaveAttribute("aria-current", "page");
+    expect(errors).toEqual([]);
+  });
+
+  test("Services menu works without JavaScript", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.locator("summary", { hasText: "Services" }).click();
+    await page.locator(".nav-services__panel").getByRole("link", { name: /Interior Design/ }).click();
+    await expect(page).toHaveURL(/\/interior-design$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("lived");
+    await context.close();
+  });
+
+  test("mobile menu lists every service page @mobile", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menu" }).click();
+    const dialog = page.getByRole("dialog", { name: "Site menu" });
+    const list = dialog.getByRole("list", { name: "Services" });
+    await expect(list.getByRole("link")).toHaveCount(3);
+    await list.getByRole("link", { name: "Retail & Commercial" }).click();
+    await expect(page).toHaveURL(/\/retail-commercial$/);
+    await expect(dialog).toBeHidden();
+  });
+});

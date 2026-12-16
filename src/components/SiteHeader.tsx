@@ -6,24 +6,109 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import logoLockup from "@/assets/logo-lockup.png";
-import { navLeft, navRight, site, type NavItem } from "@/lib/site";
+import { services } from "@/lib/services";
+import { SERVICES_MENU, navLeft, navRight, site, type NavItem } from "@/lib/site";
 
 function isCurrent(pathname: string, href: string) {
   if (href.includes("#")) return false;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavLink({ item, pathname, onNavigate }: { item: NavItem; pathname: string; onNavigate?: () => void }) {
-  const current = isCurrent(pathname, item.href);
+/** Keeps a piece of state in step with the route: it resets when the path changes. */
+function useResetOnRouteChange(pathname: string, reset: () => void) {
+  const [seen, setSeen] = useState(pathname);
+  if (seen !== pathname) {
+    setSeen(pathname);
+    reset();
+  }
+}
+
+function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
   return (
     <Link
       href={item.href}
       className={`nav-link${item.href === "/enquire" ? " nav-link--accent" : ""}`}
-      aria-current={current ? "page" : undefined}
-      onClick={onNavigate}
+      aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
     >
       {item.label}
     </Link>
+  );
+}
+
+/**
+ * "Services" opens a short menu of the three service pages. It is a native
+ * <details> disclosure, so it works before (and without) JavaScript; once
+ * hydrated it also closes on Escape, an outside click or focus leaving it.
+ */
+function ServicesMenu({ pathname }: { pathname: string }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
+  useResetOnRouteChange(pathname, () => setOpen(false));
+
+  useEffect(() => {
+    if (!open) return;
+    const details = ref.current;
+    const outside = (target: EventTarget | null) => !(target instanceof Node && details?.contains(target));
+    const onPointer = (event: PointerEvent) => outside(event.target) && setOpen(false);
+    const onFocus = (event: FocusEvent) => outside(event.target) && setOpen(false);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      details?.querySelector("summary")?.focus();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("focusin", onFocus);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const current = services.some((s) => isCurrent(pathname, s.href));
+  return (
+    // The summary's click (mouse, Enter or Space) drives the state directly. Leaving it to the
+    // native toggle event races: that event fires late and is merged when the menu is closed
+    // and reopened quickly, which left it open with the outside-click handler detached.
+    // onToggle still picks up opens the browser makes itself, such as find-in-page.
+    <details
+      ref={ref}
+      className="nav-services"
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary
+        className={`nav-link nav-services__toggle${current ? " is-current" : ""}`}
+        onClick={(event) => {
+          event.preventDefault();
+          setOpen((wasOpen) => !wasOpen);
+        }}
+      >
+        Services
+        <span className="nav-services__caret" aria-hidden="true" />
+      </summary>
+      <div className="nav-services__panel">
+        <ul>
+          {services.map((service) => (
+            <li key={service.key}>
+              <Link
+                href={service.href}
+                className="nav-services__link"
+                aria-current={isCurrent(pathname, service.href) ? "page" : undefined}
+                onClick={() => setOpen(false)}
+              >
+                <span className="service__numeral" aria-hidden="true">
+                  {service.numeral}
+                </span>
+                <span className="nav-services__title">{service.title}</span>
+                <span className="nav-services__summary">{service.summary}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </details>
   );
 }
 
@@ -42,11 +127,7 @@ export function SiteHeader() {
   }, []);
 
   // Close the menu whenever the route changes (e.g. browser back button).
-  const [menuPath, setMenuPath] = useState(pathname);
-  if (menuPath !== pathname) {
-    setMenuPath(pathname);
-    setOpen(false);
-  }
+  useResetOnRouteChange(pathname, () => setOpen(false));
 
   useEffect(() => {
     const root = document.documentElement;
@@ -65,9 +146,9 @@ export function SiteHeader() {
         return;
       }
       if (event.key !== "Tab" || !panel) return;
-      const focusable = Array.from(
-        panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
-      ).filter((el) => el.offsetParent !== null);
+      const focusable = Array.from(panel.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")).filter(
+        (el) => el.offsetParent !== null,
+      );
       if (focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -95,16 +176,23 @@ export function SiteHeader() {
   }, [open, close]);
 
   const onMenuLink = () => close(false);
+  const menuLinks = [...navLeft, ...navRight].filter((item): item is NavItem => item !== SERVICES_MENU);
 
   return (
     <header className="site-header">
       <nav className="site-header__inner wrap-wide" aria-label="Main">
         <ul className="nav-list nav-list--left">
-          {navLeft.map((item) => (
-            <li key={item.href}>
-              <NavLink item={item} pathname={pathname} />
-            </li>
-          ))}
+          {navLeft.map((item) =>
+            item === SERVICES_MENU ? (
+              <li key={item}>
+                <ServicesMenu pathname={pathname} />
+              </li>
+            ) : (
+              <li key={item.href}>
+                <NavLink item={item} pathname={pathname} />
+              </li>
+            ),
+          )}
         </ul>
 
         <button
@@ -160,8 +248,30 @@ export function SiteHeader() {
           <span aria-hidden="true" />
         </div>
         <ul className="mobile-menu__list">
-          {[...navLeft, ...navRight].map((item, i) => (
-            <li key={item.href} style={{ "--i": i } as React.CSSProperties}>
+          <li className="mobile-menu__group" style={{ "--i": 0 } as React.CSSProperties}>
+            <span className="eyebrow" id="mobile-menu-services">
+              Services
+            </span>
+            <ul className="mobile-menu__sublist" aria-labelledby="mobile-menu-services">
+              {services.map((service) => (
+                <li key={service.key}>
+                  <Link
+                    href={service.href}
+                    className="mobile-menu__sublink"
+                    aria-current={isCurrent(pathname, service.href) ? "page" : undefined}
+                    onClick={onMenuLink}
+                  >
+                    <span className="service__numeral" aria-hidden="true">
+                      {service.numeral}
+                    </span>
+                    {service.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </li>
+          {menuLinks.map((item, i) => (
+            <li key={item.href} style={{ "--i": i + 1 } as React.CSSProperties}>
               <Link
                 href={item.href}
                 className="mobile-menu__link"
