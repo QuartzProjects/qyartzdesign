@@ -26,7 +26,8 @@ export default function HomePage() {
             src={heroImage}
             alt="An evening bar and dining room: a curved stone bar with a brass trim, a pale upholstered banquette, marble café tables and warm wall lights."
             fill
-            preload
+            loading="eager"
+            fetchPriority="high"
             placeholder="blur"
             quality={85}
             sizes="(min-width: 1440px) 1296px, 90vw"

@@ -1,0 +1,101 @@
+import { expect, test } from "@playwright/test";
+
+import { routes, scrollThrough, trackErrors, viewports } from "./helpers";
+
+test.describe("layout holds at every size", () => {
+  for (const vp of viewports) {
+    test(`all pages at ${vp.width}×${vp.height}`, async ({ page }) => {
+      await page.setViewportSize(vp);
+      const errors = trackErrors(page);
+
+      for (const route of routes) {
+        const res = await page.goto(route, { waitUntil: "networkidle" });
+        expect(res?.status(), route).toBe(200);
+        await page.evaluate(() => document.fonts.ready);
+        await scrollThrough(page);
+        await page.waitForLoadState("networkidle");
+
+        // No sideways scrolling, ever.
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow, `${route} horizontal overflow`).toBeLessThanOrEqual(0);
+
+        // Nothing pokes out of the viewport (text, images, buttons).
+        const offenders = await page.evaluate(() => {
+          const vw = document.documentElement.clientWidth;
+          return Array.from(document.querySelectorAll<HTMLElement>("main *, header *, footer *"))
+            .filter((el) => {
+              if (el.closest("[hidden], .honeypot, .skip-link, .visually-hidden")) return false;
+              const r = el.getBoundingClientRect();
+              return r.width > 0 && (r.right > vw + 1 || r.left < -1);
+            })
+            .slice(0, 5)
+            .map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
+        });
+        expect(offenders, `${route} elements outside viewport`).toEqual([]);
+
+        // Exactly one h1, a header and a footer.
+        await expect(page.locator("h1"), route).toHaveCount(1);
+        await expect(page.locator("header.site-header")).toBeVisible();
+        await expect(page.locator("footer.site-footer")).toBeVisible();
+
+        // Every image actually loaded.
+        const broken = await page.evaluate(() =>
+          Array.from(document.images)
+            .filter((img) => !img.closest("[hidden]") && (!img.complete || img.naturalWidth === 0))
+            .map((img) => img.currentSrc || img.src),
+        );
+        expect(broken, `${route} broken images`).toEqual([]);
+
+        // Body copy never drops below a readable size.
+        const tiny = await page.evaluate(() =>
+          Array.from(document.querySelectorAll<HTMLElement>("main p, main li, main a, main label, main button"))
+            .filter((el) => el.offsetParent !== null && parseFloat(getComputedStyle(el).fontSize) < 12)
+            .map((el) => el.textContent?.trim().slice(0, 40)),
+        );
+        expect(tiny, `${route} text under 12px`).toEqual([]);
+      }
+
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("desktop nav and mobile controls swap at the breakpoint", async ({ page }) => {
+    await page.goto("/");
+    await page.setViewportSize({ width: 900, height: 800 });
+    await expect(page.locator(".nav-list--left")).toBeVisible();
+    await expect(page.locator(".menu-toggle").first()).toBeHidden();
+    await page.setViewportSize({ width: 899, height: 800 });
+    await expect(page.locator(".nav-list--left")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
+    await expect(page.locator(".header-enquire-compact")).toBeVisible();
+  });
+
+  test("header logo stays centred on the page", async ({ page }) => {
+    for (const width of [375, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const box = await page.locator(".site-header__inner .brand img").boundingBox();
+      expect(Math.abs(box!.x + box!.width / 2 - width / 2), `logo centre at ${width}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test("design measurements at 1440px", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const hero = await page.locator(".hero__media").boundingBox();
+    expect(Math.round(hero!.width)).toBe(1296);
+    expect(Math.round(hero!.height)).toBe(620);
+    const cards = page.locator(".work-card__link");
+    await expect(cards).toHaveCount(4);
+    const first = await cards.first().boundingBox();
+    expect(Math.round(first!.x)).toBe(80);
+    expect(Math.round(first!.width)).toBe(308);
+    const services = await page.locator(".service").first().boundingBox();
+    expect(Math.round(services!.x)).toBe(80);
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bg).toBe("rgb(30, 25, 18)");
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    expect(Math.abs(height - 2733)).toBeLessThanOrEqual(6);
+  });
+});

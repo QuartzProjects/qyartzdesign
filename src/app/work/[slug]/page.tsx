@@ -56,14 +56,19 @@ export default async function ProjectPage({ params }: Props) {
           </h1>
         </header>
 
-        <div className="project-media wrap-wide">
+        <div
+          className={`project-media wrap-wide${project.image.height > project.image.width ? " project-media--portrait" : ""}`}
+        >
           <Image
             src={project.image}
             alt={project.alt}
-            preload
+            loading="eager"
+            fetchPriority="high"
             placeholder="blur"
             quality={85}
-            sizes="(min-width: 1440px) 1296px, 90vw"
+            sizes={
+              project.image.height > project.image.width ? "(min-width: 900px) 760px, 90vw" : "(min-width: 1440px) 1296px, 90vw"
+            }
           />
         </div>
 
@@ -115,7 +120,7 @@ export default async function ProjectPage({ params }: Props) {
         <h2 id="more-heading" className="section-heading" data-reveal>
           More work
         </h2>
-        <WorkGrid items={others} />
+        <WorkGrid items={others} columns={3} />
       </section>
 
       <CtaBand

@@ -564,6 +564,10 @@ html.menu-open body {
   margin-top: 43px;
 }
 
+.work-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .work-card__link {
   position: relative;
   display: block;
@@ -617,9 +621,11 @@ html.menu-open body {
     transform 0.35s var(--ease);
 }
 
-.work-card__link:hover .work-card__media img,
-.work-card__link:focus-visible .work-card__media img {
-  transform: scale(1.045);
+@media (prefers-reduced-motion: no-preference) {
+  .work-card__link:hover .work-card__media img,
+  .work-card__link:focus-visible .work-card__media img {
+    transform: scale(1.045);
+  }
 }
 
 .work-card__link:hover .work-card__arrow,
@@ -831,6 +837,14 @@ html.menu-open body {
   height: auto;
   max-height: 82vh;
   object-fit: cover;
+}
+
+.project-media--portrait {
+  width: min(var(--frame), 760px);
+}
+
+.project-media--portrait img {
+  max-height: none;
 }
 
 .project-body {
@@ -1275,7 +1289,8 @@ select.input option {
     transform: translateY(18px);
   }
 
-  html.js [data-reveal] {
+  /* Only the reveal animates: hiding is instant, so content never fades out. */
+  html.js [data-reveal].is-revealed {
     transition:
       opacity 0.9s var(--ease),
       transform 0.9s var(--ease);
@@ -1322,7 +1337,17 @@ select.input option {
   }
 
   .header-enquire-compact {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-right: -10px;
+    padding: 0 10px;
+  }
+
+  .header-enquire-compact::after {
+    left: 10px;
+    right: calc(10px + 0.18em);
+    bottom: 12px;
   }
 
   .brand img {
@@ -1378,6 +1403,18 @@ select.input option {
   .work-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-top: 32px;
+  }
+
+  .work-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .work-grid--3 .work-card__title {
+    left: 14px;
+    right: 12px;
+    bottom: 12px;
+    font-size: 19px;
   }
 
   .work-card__arrow {

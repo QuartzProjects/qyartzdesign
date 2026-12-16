@@ -118,7 +118,7 @@ export function SiteHeader() {
         </button>
 
         <Link href="/" className="brand" aria-label={`${site.name}, home`}>
-          <Image src={logoLockup} alt="" width={81} height={73} preload sizes="81px" quality={85} />
+          <Image src={logoLockup} alt="" width={81} height={73} loading="eager" sizes="81px" quality={85} />
         </Link>
 
         <ul className="nav-list nav-list--right">

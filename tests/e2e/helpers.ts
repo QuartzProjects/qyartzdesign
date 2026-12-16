@@ -1,0 +1,57 @@
+import type { Page } from "@playwright/test";
+
+export const routes = [
+  "/",
+  "/studio",
+  "/journal",
+  "/enquire",
+  "/enquire/thank-you",
+  "/work/boutique-fit-out",
+  "/work/tech-accessories-store",
+  "/work/period-office",
+  "/work/residential-refurbishment",
+];
+
+export const viewports = [
+  { width: 320, height: 640 },
+  { width: 375, height: 812 },
+  { width: 414, height: 896 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+  { width: 2560, height: 1440 },
+];
+
+let ipCounter = 0;
+/** Each test gets its own client IP so the enquiry rate limiter never couples tests. */
+export function uniqueIp() {
+  ipCounter += 1;
+  return `10.${(process.pid % 250) + 1}.${Math.floor(ipCounter / 250) % 250}.${(ipCounter % 250) + 1}`;
+}
+
+export async function isolateIp(page: Page) {
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": uniqueIp() });
+}
+
+/** Collects console errors and uncaught exceptions for a page. */
+export function trackErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(`console: ${msg.text()}`);
+  });
+  page.on("pageerror", (err) => errors.push(`pageerror: ${err.message}`));
+  return errors;
+}
+
+export async function scrollThrough(page: Page) {
+  await page.evaluate(async () => {
+    const step = window.innerHeight / 2;
+    for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+      window.scrollTo({ top: y, behavior: "instant" });
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+}
