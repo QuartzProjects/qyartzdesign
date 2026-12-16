@@ -24,8 +24,8 @@ export default function JournalPage() {
       <div className="journal-empty">
         <h2>The first entries are on their way.</h2>
         <p>In the meantime, take a look at our recent work or tell us about your own project.</p>
-        <Link className="button button--outline" href="/#work">
-          See selected work
+        <Link className="button button--outline" href="/work">
+          See our work
         </Link>
         <p>
           <Link className="text-link" href="/enquire">

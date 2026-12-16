@@ -58,9 +58,14 @@ export default function HomePage() {
       </section>
 
       <section id="work" className="work wrap" aria-labelledby="work-heading">
-        <h2 id="work-heading" className="section-heading">
-          Selected work
-        </h2>
+        <div className="section-head">
+          <h2 id="work-heading" className="section-heading">
+            Selected work
+          </h2>
+          <Link className="text-link section-head__link" href="/work">
+            View all work
+          </Link>
+        </div>
         <WorkGrid items={projects.slice(0, 4)} />
       </section>
 

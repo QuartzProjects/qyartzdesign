@@ -30,7 +30,7 @@ export const SERVICES_MENU = "services";
 
 export const navLeft: (NavItem | typeof SERVICES_MENU)[] = [
   SERVICES_MENU,
-  { label: "Work", href: "/#work" },
+  { label: "Work", href: "/work" },
   { label: "Studio", href: "/studio" },
 ];
 

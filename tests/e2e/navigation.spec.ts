@@ -59,10 +59,10 @@ test.describe("links and navigation", () => {
     await expect(page).toHaveURL(/\/enquire$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Begin your project");
 
-    // Section links work from another page: home, then scroll to the section.
     await nav.getByRole("link", { name: "Work" }).click();
-    await expect(page).toHaveURL(/\/#work$/);
-    await expect(page.locator("#work")).toBeInViewport();
+    await expect(page).toHaveURL(/\/work$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("imagined");
+    await expect(nav.getByRole("link", { name: "Work" })).toHaveAttribute("aria-current", "page");
 
     // "Services" opens a menu of the three service pages.
     await nav.getByText("Services", { exact: true }).click();
@@ -85,12 +85,9 @@ test.describe("links and navigation", () => {
     await expect(page.getByLabel("Name")).toBeVisible();
   });
 
-  test("work cards open projects; next/previous cycle through all of them", async ({ page }) => {
-    await page.goto("/");
-    const cards = page.locator(".work-card__link");
-    await expect(cards).toHaveCount(4);
-    await cards.nth(1).click();
-    await expect(page).toHaveURL(/\/work\/tech-accessories-store$/);
+  test("project pages: next/previous cycle through all of them", async ({ page }) => {
+    // Tiles open the lightbox (lightbox.spec.ts); the pages are what links and search engines reach.
+    await page.goto("/work/tech-accessories-store");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tech Accessories Store");
 
     // Next/previous run through every project in order, then wrap around.
@@ -132,7 +129,7 @@ test.describe("links and navigation", () => {
   });
 
   test("unknown pages return a real 404 with a way home", async ({ page }) => {
-    for (const path of ["/does-not-exist", "/work/not-a-project", "/work/", "/studio/extra/deep"]) {
+    for (const path of ["/does-not-exist", "/work/not-a-project", "/work/boutique-fit-out/extra", "/studio/extra/deep"]) {
       const res = await page.goto(path);
       expect(res?.status(), path).toBe(404);
       await expect(page.getByRole("heading", { level: 1 })).toContainText("hasn't been");

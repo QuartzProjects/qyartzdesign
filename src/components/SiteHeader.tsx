@@ -119,7 +119,7 @@ export function SiteHeader() {
   const panelRef = useRef<HTMLDivElement>(null);
 
   const close = useCallback((returnFocus = true) => {
-    // Release the scroll lock straight away so an in-page link (/#work) can
+    // Release the scroll lock straight away so an in-page link (/#services) can
     // scroll as soon as the menu closes.
     document.documentElement.classList.remove("menu-open");
     setOpen(false);

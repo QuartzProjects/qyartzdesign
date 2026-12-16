@@ -148,8 +148,8 @@ export function ServicePage({ service }: { service: Service }) {
           <h2 id="work-heading" className="section-heading">
             {service.workHeading}
           </h2>
-          <Link className="text-link section-head__link" href="/#work">
-            All work
+          <Link className="text-link section-head__link" href={`/work?filter=${service.key}`}>
+            More in the portfolio
           </Link>
         </div>
         <WorkGrid items={tiles} columns={tiles.length === 3 ? 3 : 4} showLabel />

@@ -43,7 +43,7 @@ test.describe("mobile menu @mobile", () => {
       ["Studio", /\/studio$/, "h1"],
       ["Journal", /\/journal$/, "h1"],
       ["Enquire", /\/enquire$/, "h1"],
-      ["Work", /\/#work$/, "#work"],
+      ["Work", /\/work$/, "h1"],
       ["Interior Design", /\/interior-design$/, "h1"],
       ["3D Design", /\/3d-design$/, "h1"],
     ];
@@ -58,14 +58,6 @@ test.describe("mobile menu @mobile", () => {
       await expect(page.locator(target).first()).toBeInViewport();
       expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe("hidden");
     }
-  });
-
-  test("in-page section link works from the homepage itself", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Menu" }).tap();
-    await page.getByRole("dialog").getByRole("link", { name: "Work", exact: true }).tap();
-    await expect(page.locator("#work")).toBeInViewport();
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
   });
 
   test("close button and logo work; menu shows contact details", async ({ page }) => {

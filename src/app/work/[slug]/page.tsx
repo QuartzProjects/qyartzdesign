@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 
 import { CtaBand } from "@/components/CtaBand";
 import { WorkGrid } from "@/components/WorkGrid";
-import { cover, getProject, projects } from "@/lib/projects";
+import { pageMetadata } from "@/lib/metadata";
+import { cover, getProject, projects, type ProjectImage } from "@/lib/projects";
 import { services } from "@/lib/services";
 import { site } from "@/lib/site";
 
@@ -22,16 +23,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = getProject(slug);
   if (!project) return {};
   const image = cover(project);
-  return {
+  return pageMetadata({
     title: project.title,
     description: project.summary,
-    alternates: { canonical: `/work/${project.slug}` },
-    openGraph: {
-      title: `${project.title} · ${site.name}`,
-      description: project.summary,
-      images: [{ url: image.src.src, width: image.src.width, height: image.src.height, alt: image.alt }],
-    },
-  };
+    path: `/work/${project.slug}`,
+    images: [{ url: image.src.src, width: image.src.width, height: image.src.height, alt: image.alt }],
+  });
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -43,15 +40,19 @@ export default async function ProjectPage({ params }: Props) {
   const prev = projects[(index - 1 + projects.length) % projects.length];
   const next = projects[(index + 1) % projects.length];
   const image = cover(project);
+  const more = project.gallery.slice(1);
+  const portrait = (picture: ProjectImage) => picture.src.height > picture.src.width;
   const projectServices = services.filter((s) => project.services.includes(s.key));
   const others = projects.filter((p) => p.slug !== project.slug).slice(0, 3);
 
   return (
     <>
-      <article aria-labelledby="project-heading">
+      {/* Every picture here opens the lightbox at that picture (see Lightbox.tsx);
+          without JavaScript the links open the full-size image. */}
+      <article aria-labelledby="project-heading" data-project-page={project.slug} data-lightbox-group="">
         <header className="page-intro wrap">
           <span className="eyebrow">
-            <Link href="/#work">Selected work</Link>
+            <Link href="/work">Portfolio</Link>
             <span aria-hidden="true"> · </span>
             {project.sector}
           </span>
@@ -60,21 +61,58 @@ export default async function ProjectPage({ params }: Props) {
           </h1>
         </header>
 
-        <div
-          className={`project-media wrap-wide${image.src.height > image.src.width ? " project-media--portrait" : ""}`}
-        >
-          <Image
-            src={image.src}
-            alt={image.alt}
-            loading="eager"
-            fetchPriority="high"
-            placeholder="blur"
-            quality={85}
-            sizes={
-              image.src.height > image.src.width ? "(min-width: 900px) 760px, 90vw" : "(min-width: 1440px) 1296px, 90vw"
-            }
-          />
+        <div className={`project-media wrap-wide${portrait(image) ? " project-media--portrait" : ""}`}>
+          <a
+            className="project-media__link"
+            href={image.src.src}
+            aria-haspopup="dialog"
+            data-lightbox={project.slug}
+            data-lightbox-image={0}
+          >
+            <span className="project-media__frame" data-lightbox-media="">
+              <Image
+                src={image.src}
+                alt={image.alt}
+                loading="eager"
+                fetchPriority="high"
+                placeholder="blur"
+                quality={85}
+                sizes={portrait(image) ? "(min-width: 900px) 760px, 90vw" : "(min-width: 1440px) 1296px, 90vw"}
+              />
+            </span>
+            <span className="project-media__hint">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M9.5 1.5h5v5M14.5 1.5 9 7M6.5 14.5h-5v-5M1.5 14.5 7 9" />
+              </svg>
+              {project.gallery.length > 1 ? `View all ${project.gallery.length} images` : "View larger"}
+            </span>
+          </a>
         </div>
+
+        {more.length > 0 && (
+          <ul className={`project-gallery${more.length === 1 ? " project-gallery--single" : ""}`}>
+            {more.map((picture, i) => (
+              <li key={picture.src.src}>
+                <a
+                  className="project-gallery__link"
+                  href={picture.src.src}
+                  aria-haspopup="dialog"
+                  data-lightbox={project.slug}
+                  data-lightbox-image={i + 1}
+                >
+                  <span className="project-gallery__frame" data-lightbox-media="">
+                    <Image
+                      src={picture.src}
+                      alt={picture.alt}
+                      placeholder="blur"
+                      sizes={more.length === 1 ? "(min-width: 900px) 760px, 90vw" : "(min-width: 1040px) 512px, (min-width: 600px) 45vw, 90vw"}
+                    />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <div className="project-body wrap">
           <div className="prose">

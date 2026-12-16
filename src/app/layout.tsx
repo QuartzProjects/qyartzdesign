@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 
+import { Lightbox } from "@/components/Lightbox";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { services } from "@/lib/services";
 import { site, siteUrl } from "@/lib/site";
 
 import "./globals.css";
@@ -88,6 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <Lightbox services={services.map(({ key, href, title }) => ({ key, href, title }))} />
       </body>
     </html>
   );

@@ -9,6 +9,7 @@ export const routes = [
   "/journal",
   "/enquire",
   "/enquire/thank-you",
+  "/work",
   "/work/boutique-fit-out",
   "/work/tech-accessories-store",
   "/work/period-office",
