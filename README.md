@@ -12,16 +12,46 @@ Marketing site for **Quartz Projects** (designbyquartz.com), built from the
 | Route | What it is |
 | --- | --- |
 | `/` | Homepage, matched to the design at 1440px |
+| `/interior-design`, `/retail-commercial`, `/3d-design` | Service pages |
+| `/work` | Portfolio, filterable by service (`?filter=3d-design` etc.) |
+| `/work/[slug]` | One page per project. Clicking a project tile opens it in a pop-up gallery instead; these pages are what shared links, search engines and visitors without JavaScript get |
 | `/studio` | About the studio and how it works |
-| `/journal` | Journal landing (first entries to come) |
+| `/journal`, `/journal/[slug]` | Journal posts, written in MDX (see below) |
 | `/enquire` | Enquiry form (`?type=interior-design` etc. preselects a project type) |
-| `/work/[slug]` | One page per project in "Selected work" |
 
 ## Editing content
 
 Contact details, services and projects all live in **`src/lib/site.ts`**.
 The design showed the email as `[NEW EMAIL]@designbyquartz.com`; it is set to
 `hello@designbyquartz.com` there until the real address is chosen.
+
+## Journal
+
+Each post is one file in **`content/journal/`**; the file name becomes the address
+(`my-post.mdx` → `/journal/my-post`). Posts are Markdown with a short header:
+
+```mdx
+---
+title: "Post title"
+date: 2026-12-02
+excerpt: "One or two sentences for the journal page, search results and social cards."
+cover: work/boutique-fit-out.jpg
+coverAlt: "What the cover shows, for people who can't see it"
+service: retail-commercial
+draft: true
+---
+
+The post starts here. Use ## for section headings and [links](/3d-design) as usual.
+```
+
+- `cover` is an image in `src/assets/` (add new ones under `src/assets/journal/`).
+  `coverPosition: 50% 40%` picks which part survives cropping; `updated:` records an edit date.
+- `service` (optional) sets the project type the closing "Start a conversation" link asks about.
+- Reading time, the Article structured data and older/newer links are worked out automatically.
+- **Drafts** (`draft: true`) appear with a "Draft for review" banner on preview deployments and
+  locally, never on the live site, and are kept out of search engines and the sitemap.
+  To publish, change it to `draft: false` (or remove the line).
+- The build stops with the file name if a post is missing a field or its cover image.
 
 ## Enquiry form delivery
 

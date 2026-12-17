@@ -25,6 +25,8 @@ export function pageMetadata({
   path,
   images = defaultImages,
   type = "website",
+  publishedTime,
+  modifiedTime,
   noIndex = false,
 }: {
   title: string;
@@ -32,6 +34,9 @@ export function pageMetadata({
   path: string;
   images?: OgImage[];
   type?: "website" | "article";
+  /** Articles only: ISO dates for article:published_time and article:modified_time. */
+  publishedTime?: string;
+  modifiedTime?: string;
   noIndex?: boolean;
 }): Metadata {
   const fullTitle = `${title} · ${site.name}`;
@@ -40,7 +45,7 @@ export function pageMetadata({
     description,
     alternates: { canonical: path },
     openGraph: {
-      type,
+      ...(type === "article" ? { type, publishedTime, modifiedTime } : { type }),
       siteName: site.name,
       locale: "en_GB",
       url: path,

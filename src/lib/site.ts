@@ -23,6 +23,14 @@ export function siteUrl(): string {
   return `https://${site.domain}`;
 }
 
+/**
+ * True only on the live site: Vercel's production deployment, or a host that sets
+ * DEPLOY_ENV=production. Previews and local builds are not production.
+ */
+export function isProductionDeployment(): boolean {
+  return (process.env.VERCEL_ENV ?? process.env.DEPLOY_ENV) === "production";
+}
+
 export type NavItem = { label: string; href: string };
 
 /** "Services" opens a menu of the service pages (see SiteHeader). */

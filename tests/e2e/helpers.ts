@@ -2,11 +2,22 @@ import type { Page } from "@playwright/test";
 
 export const servicePaths = ["/interior-design", "/retail-commercial", "/3d-design"];
 
+/** The seed journal posts, newest first. All three are drafts awaiting the client's review. */
+export const journalPosts = [
+  "/journal/see-it-before-you-build-it",
+  "/journal/updating-a-london-period-home",
+  "/journal/planning-a-shop-fit-out-in-london",
+];
+
+/** Shown on previews and local builds, but noindex and left out of the sitemap. */
+export const draftRoutes = [...journalPosts];
+
 export const routes = [
   "/",
   ...servicePaths,
   "/studio",
   "/journal",
+  ...journalPosts,
   "/enquire",
   "/enquire/thank-you",
   "/work",

@@ -1,3 +1,4 @@
+import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 const isPreview = process.env.VERCEL_ENV === "preview";
@@ -46,4 +47,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Journal posts (content/journal/*.mdx) compile to server components at build time:
+// no MDX runtime reaches the browser. remark-frontmatter keeps the --- block out of
+// the rendered post; src/lib/journal.ts reads it. Plugins are named by string so
+// Turbopack can load them.
+const withMDX = createMDX({
+  options: { remarkPlugins: ["remark-frontmatter"] },
+});
+
+export default withMDX(nextConfig);
