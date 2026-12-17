@@ -1,25 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { enquirySubject, normaliseEnquiry } from "../../src/lib/enquiry";
-import { isolateIp, trackErrors } from "./helpers";
-
-async function fillValid(page: Page, overrides: Partial<Record<string, string>> = {}) {
-  const v = {
-    name: "Ada Lovelace",
-    email: "ada@example.com",
-    phone: "07700 900123",
-    location: "Richmond, London",
-    message: "We'd like to redesign our ground floor: kitchen, dining and a snug.",
-    ...overrides,
-  };
-  await page.getByLabel("Name").fill(v.name);
-  await page.getByLabel("Email").fill(v.email);
-  await page.getByLabel("Phone").fill(v.phone);
-  await page.getByLabel("Location").fill(v.location);
-  await page.getByRole("radio", { name: "Interior Design" }).check();
-  await page.getByLabel("Budget").selectOption("75k-150k");
-  await page.getByLabel("About your project").fill(v.message);
-}
+import { fillEnquiry as fillValid, isolateIp, trackErrors } from "./helpers";
 
 test.describe("enquiry form", () => {
   test.beforeEach(async ({ page }) => {

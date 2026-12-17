@@ -85,3 +85,23 @@ export async function scrollThrough(page: Page) {
     window.scrollTo({ top: 0, behavior: "instant" });
   });
 }
+
+export const validEnquiry = {
+  name: "Ada Lovelace",
+  email: "ada@example.com",
+  phone: "07700 900123",
+  location: "Richmond, London",
+  message: "We'd like to redesign our ground floor: kitchen, dining and a snug.",
+};
+
+/** Fills the enquiry form with a valid Interior Design enquiry (budget £75k – £150k). */
+export async function fillEnquiry(page: Page, overrides: Partial<typeof validEnquiry> = {}) {
+  const v = { ...validEnquiry, ...overrides };
+  await page.getByLabel("Name").fill(v.name);
+  await page.getByLabel("Email").fill(v.email);
+  await page.getByLabel("Phone").fill(v.phone);
+  await page.getByLabel("Location").fill(v.location);
+  await page.getByRole("radio", { name: "Interior Design" }).check();
+  await page.getByLabel("Budget").selectOption("75k-150k");
+  await page.getByLabel("About your project").fill(v.message);
+}

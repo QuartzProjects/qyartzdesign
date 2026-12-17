@@ -21,9 +21,17 @@ Marketing site for **Quartz Projects** (designbyquartz.com), built from the
 
 ## Editing content
 
-Contact details, services and projects all live in **`src/lib/site.ts`**.
+| What | Where |
+| --- | --- |
+| Contact details: phone, email, area, address, social profiles | `src/lib/site.ts` (the only place they are written) |
+| Services and their pages | `src/lib/services.ts` |
+| Projects and their pictures | `src/lib/projects.ts`, pictures in `src/assets/work/` |
+| Journal posts | `content/journal/` (see below) |
+| Colours | the variables at the top of `src/app/globals.css` |
+
 The design showed the email as `[NEW EMAIL]@designbyquartz.com`; it is set to
-`hello@designbyquartz.com` there until the real address is chosen.
+`hello@designbyquartz.com` until the real address is chosen. Details still to be
+supplied are marked `TODO(client)`: `git grep "TODO(client)"` lists them.
 
 ## Journal
 
@@ -68,15 +76,37 @@ The post starts here. Use ## for section headings and [links](/3d-design) as usu
 
 ## Enquiry form delivery
 
-The form validates in the browser and again on the server (`/api/enquire`).
+The form validates in the browser and again on the server (`/api/enquire`), then emails
+the enquiry to the studio through [Resend](https://resend.com).
 
-- With `RESEND_API_KEY` and `ENQUIRY_TO_EMAIL` set (see `.env.example`), enquiries
-  are emailed to the studio through [Resend](https://resend.com).
-- Without them, nothing is lost: the visitor is shown their enquiry ready to send
-  from their own email app (or to copy), addressed to the studio.
+**To switch delivery on:** create a Resend account, verify the `designbyquartz.com`
+domain there (Resend gives the DNS records to add), create an API key, then set these in
+Vercel (Project → Settings → Environment Variables, for Production and Preview) and redeploy:
 
-It also works with JavaScript turned off, has a spam honeypot, a per-visitor rate
-limit (5 per 10 minutes), a 20 KB size cap and a same-origin check.
+| Variable | Required | What it is |
+| --- | --- | --- |
+| `RESEND_API_KEY` | Yes | The Resend API key (`re_…`). Keep it secret; never commit it. |
+| `ENQUIRY_TO_EMAIL` | Yes | Where enquiries go. Several addresses can be separated by commas. |
+| `ENQUIRY_FROM_EMAIL` | Recommended | The sender, on the verified domain, e.g. `Quartz Projects website <website@designbyquartz.com>`. Without it Resend's test sender is used, which only delivers to the Resend account's own address. |
+| `NEXT_PUBLIC_SITE_URL` | No | The live site's address. Defaults to `https://designbyquartz.com`. |
+| `ENQUIRY_RATE_LIMIT` | No | Enquiries allowed per visitor per 10 minutes. Defaults to 5. |
+| `DEPLOY_ENV` | Off Vercel only | Set to `production` on the live site when hosting somewhere other than Vercel. |
+| `RESEND_API_URL` | No | Testing only: sends to a stand-in for Resend. Leave unset. |
+
+What visitors see:
+
+- **Delivered:** the API answers `delivered: true` only after Resend has accepted the
+  email, and the form is replaced by "Enquiry sent · Thank you, [name]". The reply-to is
+  the visitor's address, so the studio can answer straight from its inbox.
+- **Email not set up yet** (no key or recipient): nothing is lost. The visitor is shown
+  their enquiry ready to send from their own email app, or to copy, addressed to the studio.
+- **Resend refuses or is down:** the visitor is told it hasn't been sent, keeps everything
+  they typed, and can try again or send it by email.
+
+It also works with JavaScript turned off (a normal form post that lands on
+`/enquire/thank-you`), and has a spam honeypot, a per-visitor rate limit, a 20 KB size cap
+and a same-origin check. `tests/e2e/delivery.spec.ts` runs the built site with email
+configured against a stand-in for Resend and checks each of these outcomes.
 
 ## Development
 

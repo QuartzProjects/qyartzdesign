@@ -1,6 +1,6 @@
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { pageMetadata } from "@/lib/metadata";
-import { site } from "@/lib/site";
+import { postalAddress, site } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Enquire",
@@ -54,7 +54,7 @@ export default async function EnquirePage({ searchParams }: Props) {
             </div>
             <div>
               <dt>Studio</dt>
-              <dd>{site.area}</dd>
+              <dd>{postalAddress() ?? site.area}</dd>
             </div>
           </dl>
         </aside>

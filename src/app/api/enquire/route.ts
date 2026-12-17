@@ -17,10 +17,14 @@ import {
  *   that explains the outcome, so the form works everywhere.
  *
  * Delivery is by email through Resend when RESEND_API_KEY and ENQUIRY_TO_EMAIL
- * are set. Without them the API still validates, and answers `delivered: false`
- * so the browser hands the enquiry to the visitor's email app instead of
- * pretending it was sent.
+ * are set (see the README). Without them the API still validates, and answers
+ * `delivered: false` so the browser hands the enquiry to the visitor's email app
+ * instead of pretending it was sent. `delivered: true` is only ever sent after
+ * Resend has accepted the email.
  */
+
+/** Resend's send-email endpoint. RESEND_API_URL exists only so tests can stand in a fake Resend. */
+const RESEND_API_URL = process.env.RESEND_API_URL || "https://api.resend.com/emails";
 
 const MAX_BODY_BYTES = 20_000;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -64,7 +68,7 @@ async function deliver(enquiry: Enquiry): Promise<Outcome> {
 
   const from = process.env.ENQUIRY_FROM_EMAIL || "Quartz Projects website <onboarding@resend.dev>";
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await fetch(RESEND_API_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({

@@ -1,14 +1,23 @@
 /**
  * Site-wide content and contact details. Everything a non-developer is likely to
  * want to change lives in this one file.
+ *
+ * Contact details are written here and nowhere else: the header menu, the call-to-action
+ * band, the enquiry page and form, the service pages and the details given to search
+ * engines (layout.tsx) all read them from `site`.
  */
+
+/** The studio's number in international format; the link and search engines use this. */
+const phone = "+44 20 8036 1217";
+
 export const site = {
   name: "Quartz Projects",
   domain: "designbyquartz.com",
   tagline: "Interiors with a golden thread.",
   description:
     "Residential, retail and commercial interior design, with photoreal 3D at every stage. London & the South East.",
-  phone: { display: "0208 036 1217", href: "tel:+442080361217", international: "+44 20 8036 1217" },
+  // `display` is how the number is printed on the site (grouped as in the design).
+  phone: { display: "0208 036 1217", international: phone, href: `tel:${phone.replace(/[^+\d]/g, "")}` },
   // The design shows "[NEW EMAIL]@designbyquartz.com": the address was still to be
   // chosen. Change it here and it updates everywhere, including the enquiry form.
   email: "hello@designbyquartz.com",
@@ -25,6 +34,13 @@ export const site = {
   // Profile…) as full URLs. Search engines use them to connect the profiles to this website.
   sameAs: [] as string[],
 } as const;
+
+/** The studio's postal address on one line, or null until the street address is filled in. */
+export function postalAddress(): string | null {
+  const { streetAddress, addressLocality, postalCode } = site.address;
+  if (!streetAddress) return null;
+  return [streetAddress, [addressLocality, postalCode].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+}
 
 /** The live site's address, used for canonical links, the sitemap, robots.txt and social cards. */
 export const DEFAULT_SITE_URL = "https://designbyquartz.com";
