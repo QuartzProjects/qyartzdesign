@@ -108,6 +108,11 @@
   .process-steps .process-steps__text {
     margin-top: var(--s-3);
   }
+
+  /* Three across (the Studio page's values). */
+  .process-steps--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* ----- Testimonial ------------------------------------------------------- */

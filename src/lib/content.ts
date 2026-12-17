@@ -37,6 +37,35 @@ export const founders: Founder[] = [
   { name: "Elyas", role: "Co-founder", bio: "" },
 ];
 
+/**
+ * A founder without a portrait shows only their name and bio, unless the studio would
+ * rather have their initial in a frame in its place.
+ * TODO(client): set to true only if the studio approves monograms in place of portraits.
+ */
+export const founderMonograms = false;
+
+/**
+ * What the studio holds to, on the Studio page's cream band.
+ * TODO(client): confirm, or replace with the studio's own words.
+ */
+export const studioValues: { numeral: string; title: string; text: string }[] = [
+  {
+    numeral: "I",
+    title: "See it before it's built",
+    text: "Photoreal 3D at every stage, so each decision is made looking at the finished space rather than imagining it.",
+  },
+  {
+    numeral: "II",
+    title: "One accountable team",
+    text: "Design and build under one roof, with one point of contact from the first plan to handover.",
+  },
+  {
+    numeral: "III",
+    title: "Details kept true",
+    text: "What is drawn is what gets built: every material, finish and detail checked against the design through to completion.",
+  },
+];
+
 /** How a project runs, shared by the home page, the service pages and the Studio page. */
 export const processStages: { numeral: string; title: string; text: string }[] = [
   {
