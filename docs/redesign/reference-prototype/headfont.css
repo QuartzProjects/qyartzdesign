@@ -1,0 +1,8 @@
+@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/BodoniModa-400-normal.woff2) format('woff2');}
+@font-face{font-family:'Bodoni Moda';font-style:italic;font-weight:400 900;font-display:swap;src:url(fonts/BodoniModa-400-italic.woff2) format('woff2');}
+:root { --font-serif: "Bodoni Moda", "Cormorant Garamond", Garamond, serif;
+  --t-display: clamp(45px, 6.66vw, 101px);
+  --t-h1: clamp(40px, 4.86vw, 72px);
+  --t-h2: clamp(31px, 3.33vw, 50px);
+  --t-statement: clamp(23px, 2.43vw, 36px); }
+h1, h2, h3, .statement, .q { font-variation-settings: 'opsz' 96; }
