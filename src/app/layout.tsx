@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 
 import logo from "@/assets/logo-lockup.png";
+import menuFeature from "@/assets/work/hostel-coffee-bar-stair.jpg";
 import { JsonLd } from "@/components/JsonLd";
 import { Lightbox } from "@/components/Lightbox";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { offeredServices, services } from "@/lib/services";
+import { offeredServices, serviceGroups, services } from "@/lib/services";
 import { isProductionDeployment, site, siteUrl } from "@/lib/site";
 
 import "./globals.css";
@@ -87,6 +88,20 @@ const businessJsonLd = {
   ...(site.sameAs.length > 0 ? { sameAs: site.sameAs } : {}),
 };
 
+/** What the header's menus list: plain data, so the services' page copy stays out of the browser bundle. */
+const menuServices = offeredServices().map(({ key, href, numeral, title, summary, group }) => ({
+  key,
+  href,
+  numeral,
+  title,
+  summary,
+  group,
+}));
+const menuGroups = serviceGroups.map(({ key, label }) => ({ key, label }));
+// TODO(assets): swap for a picture chosen for the menu once the new renders arrive.
+// The picture is decoration beside the link's own words, so it has no alt text.
+const menuFeatureImage = { src: menuFeature, alt: "" };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-GB" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
@@ -102,7 +117,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <SiteHeader />
+        <SiteHeader services={menuServices} groups={menuGroups} feature={menuFeatureImage} />
         <main id="main" tabIndex={-1}>
           {children}
         </main>

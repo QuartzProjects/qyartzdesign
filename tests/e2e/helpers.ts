@@ -120,3 +120,14 @@ export async function fillEnquiry(page: Page, overrides: Partial<typeof validEnq
   await page.getByLabel("Budget").selectOption("75k-150k");
   await page.getByLabel("About your project").fill(v.message);
 }
+
+/**
+ * Resolves once React has hydrated the header, so scroll and hover handlers are attached.
+ * (The server HTML works on its own; tests of scripted behaviour must not race it.)
+ */
+export async function waitForHydration(page: Page) {
+  await page.waitForFunction(() => {
+    const header = document.querySelector(".site-header");
+    return !!header && Object.keys(header).some((key) => key.startsWith("__reactFiber"));
+  });
+}

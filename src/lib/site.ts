@@ -85,14 +85,15 @@ export function isProductionDeployment(): boolean {
 
 export type NavItem = { label: string; href: string };
 
-/** "Services" opens a menu of the service pages (see SiteHeader). */
-export const SERVICES_MENU = "services";
-
-export const navLeft: (NavItem | typeof SERVICES_MENU)[] = [
-  SERVICES_MENU,
+/**
+ * The header: "Services" (a menu of every offered service), then these links; the phone
+ * number and the consultation button sit on the right. The phone menu and the footer
+ * use the same lists.
+ */
+export const navLinks: NavItem[] = [
   { label: "Work", href: "/work" },
   { label: "Studio", href: "/studio" },
 ];
 
-// The Journal is linked from the footer once a post is published (see SiteFooter).
-export const navRight: NavItem[] = [{ label: "Enquire", href: "/enquire" }];
+/** The site's main call to action, wherever it appears. */
+export const consultation: NavItem = { label: "Book a consultation", href: "/enquire" };

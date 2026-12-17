@@ -50,7 +50,7 @@ test.describe("links and navigation", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("before");
     await expect(nav.getByRole("link", { name: "Studio" })).toHaveAttribute("aria-current", "page");
 
-    await nav.getByRole("link", { name: "Enquire" }).first().click();
+    await nav.getByRole("link", { name: "Book a consultation" }).click();
     await expect(page).toHaveURL(/\/enquire$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Begin your project");
 
@@ -60,7 +60,7 @@ test.describe("links and navigation", () => {
     await expect(nav.getByRole("link", { name: "Work" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "Studio" })).not.toHaveAttribute("aria-current", "page");
 
-    // "Services" opens a menu of the three service pages.
+    // "Services" opens the menu of service pages.
     await nav.getByText("Services", { exact: true }).click();
     await nav.getByRole("link", { name: /Retail & Commercial/ }).click();
     await expect(page).toHaveURL(/\/retail-commercial$/);
@@ -142,16 +142,17 @@ test.describe("links and navigation", () => {
     await expect(skip).toBeInViewport();
 
     const order: string[] = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       await page.keyboard.press("Tab");
       order.push(await page.evaluate(() => (document.activeElement as HTMLElement).innerText || document.activeElement!.getAttribute("aria-label") || ""));
     }
-    expect(order.map((t) => t.trim().toLowerCase())).toEqual([
+    expect(order.map((t) => t.replace(/\s+/g, " ").trim().toLowerCase())).toEqual([
       "services",
       "work",
       "studio",
       "quartz projects, home",
-      "enquire",
+      "call 0208 036 1217",
+      "book a consultation",
     ]);
 
     // Skip link moves focus to the main content.

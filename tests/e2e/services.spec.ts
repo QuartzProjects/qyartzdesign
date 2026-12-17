@@ -125,12 +125,14 @@ test.describe("service pages", () => {
     await page.goto("/studio");
     const nav = page.getByRole("navigation", { name: "Main" });
     const toggle = nav.locator("summary", { hasText: "Services" });
-    const panel = nav.locator(".nav-services__panel");
+    const panel = nav.locator("#services-menu");
     await expect(panel).toBeHidden();
 
     await toggle.click();
     await expect(panel).toBeVisible();
-    await expect(panel.getByRole("link")).toHaveCount(servicePaths.length);
+    // Every service, then "All services" and the consultation link beside the picture.
+    await expect(panel.locator(".mega__link")).toHaveCount(servicePaths.length);
+    await expect(panel.getByRole("link")).toHaveCount(servicePaths.length + 2);
     for (const link of await panel.getByRole("link").all()) {
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
@@ -145,7 +147,8 @@ test.describe("service pages", () => {
     await page.keyboard.press("Tab");
     await expect(panel.getByRole("link").first()).toBeFocused();
 
-    await page.mouse.click(700, 600);
+    // Anywhere outside: the margin beside the page, below the panel.
+    await page.mouse.click(8, 890);
     await expect(panel).toBeHidden();
 
     await toggle.click();
@@ -163,19 +166,23 @@ test.describe("service pages", () => {
     const page = await context.newPage();
     await page.goto("/");
     await page.locator("summary", { hasText: "Services" }).click();
-    await page.locator(".nav-services__panel").getByRole("link", { name: /Interior Design/ }).click();
+    await page.locator("#services-menu").getByRole("link", { name: /Interior Design/ }).click();
     await expect(page).toHaveURL(/\/interior-design$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("lived");
     await context.close();
   });
 
-  test("mobile menu lists every service page @mobile", async ({ page }) => {
+  test("mobile menu lists every service page, under Design and Build @mobile", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Menu" }).click();
     const dialog = page.getByRole("dialog", { name: "Site menu" });
-    const list = dialog.getByRole("list", { name: "Services" });
-    await expect(list.getByRole("link")).toHaveCount(servicePaths.length);
-    await list.getByRole("link", { name: "Retail & Commercial" }).click();
+    const design = dialog.getByRole("list", { name: "Design" });
+    const build = dialog.getByRole("list", { name: "Build" });
+    const counts = [await design.getByRole("link").count(), await build.getByRole("link").count()];
+    expect(counts[0] + counts[1]).toBe(servicePaths.length);
+    expect(counts.every((n) => n > 0)).toBe(true);
+    await expect(build.getByRole("link", { name: /Residential Build/ })).toHaveAttribute("href", "/residential-build");
+    await design.getByRole("link", { name: /Retail & Commercial/ }).click();
     await expect(page).toHaveURL(/\/retail-commercial$/);
     await expect(dialog).toBeHidden();
   });

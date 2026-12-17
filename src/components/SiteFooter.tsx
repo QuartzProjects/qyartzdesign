@@ -10,7 +10,7 @@ export async function SiteFooter() {
   // The Journal gets a link once there is a published post to read.
   const hasJournal = (await getPublishedPosts()).length > 0;
   return (
-    <footer className="site-footer">
+    <footer id="site-footer" className="site-footer">
       <p>
         © {year} {site.name} · <Link href="/">{site.domain}</Link>
         {hasJournal && (

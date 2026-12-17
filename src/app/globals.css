@@ -59,6 +59,7 @@
   --shadow: rgb(0 0 0 / 0.45);
   --lightbox-scrim: rgb(16 12 8 / 0.94);
   --tag-bg: rgb(20 16 11 / 0.72); /* the scrim colour, for tags set over pictures */
+  --header-bg: color-mix(in srgb, var(--bg) 88%, transparent); /* the page colour, see-through */
 
   /*
    * The cream band: aliases of the colours above, never new values. One band per page at
@@ -113,7 +114,9 @@
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   /* A long, soft landing for the lightbox: quick to start, slow to settle. */
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
-  --header-h: 96px;
+  /* The header's height at the top of the page, and once the page has scrolled. */
+  --header-h: 76px;
+  --header-h-condensed: 64px;
   /* Which way the lightbox's text panel arrives from: below on phones, the right on desktop. */
   --lb-panel-shift: 0 28px;
 }
@@ -121,7 +124,8 @@
 @media (min-width: 900px) {
   :root {
     --t-body: 17px;
-    --header-h: 118px;
+    --header-h: 104px;
+    --header-h-condensed: 72px;
     --lb-panel-shift: 32px 0;
   }
 }
