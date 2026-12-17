@@ -1,0 +1,34 @@
+/* ----- Forced colours and print ------------------------------------------ */
+
+@media (forced-colors: active) {
+  .lightbox__arrow,
+  .lightbox__close,
+  .button,
+  .choice span,
+  .input {
+    border: 1px solid ButtonText;
+  }
+}
+
+@media print {
+  .site-header,
+  .cta-band,
+  .menu-toggle,
+  .skip-link,
+  .work-filter,
+  .lightbox {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: var(--print-paper);
+    color: var(--print-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--print-ink);
+  }
+}
