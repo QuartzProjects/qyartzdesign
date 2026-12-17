@@ -1,0 +1,183 @@
+/* ----- Footer ------------------------------------------------------------ */
+
+.site-footer {
+  flex: none;
+  border-top: 1px solid var(--line-faint);
+  background: var(--bg);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.site-footer__inner {
+  display: grid;
+  gap: var(--s-7) var(--s-6);
+  padding: var(--s-8) 0 var(--s-7);
+}
+
+.site-footer__logo {
+  display: inline-block;
+}
+
+.site-footer__logo img {
+  width: 63px;
+  height: 56px;
+}
+
+.site-footer__tagline {
+  margin-top: var(--s-4);
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.site-footer__reach {
+  margin-top: var(--s-2);
+  font-size: var(--t-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.site-footer__heading {
+  margin-bottom: var(--s-2);
+  font-family: var(--font-sans);
+  font-size: var(--t-eyebrow);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.site-footer__col a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+  transition: color 0.25s var(--ease);
+}
+
+.site-footer__col a:hover {
+  color: var(--gold);
+}
+
+.site-footer__area {
+  padding-top: var(--s-2);
+}
+
+.site-footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-5);
+  padding: var(--s-5) 0 var(--s-6);
+  border-top: 1px solid var(--line-faint);
+  font-size: var(--t-meta);
+}
+
+.site-footer__base a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -14px;
+  transition: color 0.25s var(--ease);
+}
+
+.site-footer__base a:hover {
+  color: var(--gold);
+}
+
+@media (min-width: 600px) {
+  .site-footer__inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 900px) {
+  .site-footer__inner {
+    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    padding: var(--s-9) 0 var(--s-8);
+  }
+
+  .site-footer__brand {
+    grid-column: auto;
+  }
+
+  .site-footer__logo img {
+    width: 76px;
+    height: 68px;
+  }
+
+  .site-footer__base {
+    justify-content: space-between;
+  }
+}
+
+/* ----- Phone action bar: Call and Book at the foot of the screen ---------- */
+
+.action-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 15;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+  padding: 10px max(10px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  border-top: 1px solid var(--line-soft);
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.action-bar .button {
+  padding-inline: 10px;
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* The bar's room at the end of the page, so it never covers the footer. */
+body {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}
+
+/*
+ * Out of the way on the enquiry page (the form is the call to action), while the menu or
+ * the lightbox is open, and while someone is typing (it would sit on the keyboard).
+ */
+html.menu-open .action-bar,
+body:has([data-hide-action-bar]) .action-bar,
+body:has(dialog[open]) .action-bar,
+body:has(:is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), textarea, select):focus) .action-bar {
+  display: none;
+}
+
+body:has([data-hide-action-bar]) {
+  padding-bottom: 0;
+}
+
+@media (min-width: 900px) {
+  .action-bar {
+    display: none;
+  }
+
+  body {
+    padding-bottom: 0;
+  }
+}
+
+@media print {
+  .action-bar {
+    display: none;
+  }
+}

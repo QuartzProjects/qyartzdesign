@@ -87,8 +87,8 @@ test.describe("tap targets are at least 44px", () => {
   test("in the Services menu", async ({ page }) => {
     await page.goto("/studio");
     await page.locator(".nav-services__toggle").click();
-    await expect(page.locator(".nav-services__panel")).toBeVisible();
-    expect(await smallTargets(page, ".nav-services__panel")).toEqual([]);
+    await expect(page.locator("#services-menu")).toBeVisible();
+    expect(await smallTargets(page, "#services-menu")).toEqual([]);
   });
 
   // Untagged tests run in the desktop project, "@mobile" ones on a phone.

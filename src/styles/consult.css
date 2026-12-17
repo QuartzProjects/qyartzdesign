@@ -1,0 +1,83 @@
+/* ----- Consultation band ------------------------------------------------- */
+
+.consult-band {
+  margin-top: var(--section-pad);
+  background: var(--bg-raised);
+}
+
+.consult-band__inner {
+  display: grid;
+  gap: var(--s-7);
+  padding: var(--section-pad) 0;
+}
+
+.consult-band__head .section-heading {
+  margin-top: var(--s-4);
+}
+
+.consult-band__text {
+  max-width: 30em;
+  margin-top: var(--s-4);
+  font-size: var(--t-lede);
+  line-height: 1.65;
+}
+
+.consult-band__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+
+.consult-band__email {
+  margin-top: var(--s-3);
+  text-transform: none;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.consult-band__steps {
+  display: grid;
+  align-content: start;
+}
+
+.consult-band__step {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: var(--s-3);
+  padding: var(--s-5) 0;
+  border-top: 1px solid var(--line-faint);
+}
+
+.consult-band__step:last-child {
+  border-bottom: 1px solid var(--line-faint);
+}
+
+.consult-band__step .numeral {
+  grid-row: span 2;
+  padding-top: 6px;
+}
+
+.consult-band__step-title {
+  font-size: var(--t-h3);
+  line-height: 1.2;
+}
+
+.consult-band__step-text {
+  margin-top: var(--s-2);
+  max-width: 34em;
+}
+
+@media (max-width: 599px) {
+  .consult-band__actions .button {
+    width: 100%;
+  }
+}
+
+@media (min-width: 900px) {
+  .consult-band__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-9);
+    align-items: start;
+  }
+}

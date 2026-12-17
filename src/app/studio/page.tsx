@@ -1,7 +1,8 @@
 import Image from "next/image";
 
 import heroImage from "@/assets/hero-bar-dining.jpg";
-import { CtaBand } from "@/components/CtaBand";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ConsultationBand } from "@/components/ConsultationBand";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
@@ -37,6 +38,7 @@ const steps = [
 export default function StudioPage() {
   return (
     <>
+      <Breadcrumbs trail={[{ name: "Studio", href: "/studio" }]} />
       <section className="page-intro wrap" aria-labelledby="studio-heading">
         <span className="eyebrow">The studio</span>
         <h1 id="studio-heading" className="page-title">
@@ -54,7 +56,7 @@ export default function StudioPage() {
           alt="A warmly lit bar and dining room with a curved stone bar, a pale banquette and brass wall lights."
           fill
           placeholder="blur"
-          sizes="(min-width: 1440px) 1296px, 90vw"
+          sizes="(min-width: 1440px) 1376px, 92vw"
           style={{ objectPosition: "50% 62%" }}
         />
       </div>
@@ -76,7 +78,7 @@ export default function StudioPage() {
         </div>
       </section>
 
-      <section className="process wrap" aria-labelledby="process-heading">
+      <section id="process" className="process wrap" aria-labelledby="process-heading">
         <h2 id="process-heading" className="section-heading">
           How we work
         </h2>
@@ -93,7 +95,7 @@ export default function StudioPage() {
         </ol>
       </section>
 
-      <CtaBand />
+      <ConsultationBand />
     </>
   );
 }

@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { CtaBand } from "@/components/CtaBand";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ConsultationBand } from "@/components/ConsultationBand";
 import { WorkGrid } from "@/components/WorkGrid";
 import { pageMetadata } from "@/lib/metadata";
 import { cover, getProject, projects, type ProjectImage } from "@/lib/projects";
@@ -49,6 +50,12 @@ export default async function ProjectPage({ params }: Props) {
     <>
       {/* Every picture here opens the lightbox at that picture (see Lightbox.tsx);
           without JavaScript the links open the full-size image. */}
+      <Breadcrumbs
+        trail={[
+          { name: "Work", href: "/work" },
+          { name: project.title, href: `/work/${project.slug}` },
+        ]}
+      />
       <article aria-labelledby="project-heading" data-project-page={project.slug} data-lightbox-group="">
         <header className="page-intro wrap">
           <span className="eyebrow">
@@ -77,7 +84,7 @@ export default async function ProjectPage({ params }: Props) {
                 fetchPriority="high"
                 placeholder="blur"
                 quality={85}
-                sizes={portrait(image) ? "(min-width: 900px) 760px, 90vw" : "(min-width: 1440px) 1296px, 90vw"}
+                sizes={portrait(image) ? "(min-width: 900px) 760px, 90vw" : "(min-width: 1440px) 1376px, 92vw"}
               />
             </span>
             <span className="project-media__hint">
@@ -171,7 +178,7 @@ export default async function ProjectPage({ params }: Props) {
         <WorkGrid items={others} columns={3} />
       </section>
 
-      <CtaBand
+      <ConsultationBand
         heading="Planning something similar?"
         action="Start a conversation"
         href={`/enquire?type=${project.services[0]}`}

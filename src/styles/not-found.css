@@ -1,0 +1,19 @@
+/* ----- 404 --------------------------------------------------------------- */
+
+.not-found {
+  padding: 53px 0 140px;
+  text-align: center;
+}
+
+.not-found .button {
+  width: 100%;
+  max-width: 360px;
+  margin-top: 40px;
+}
+
+@media (min-width: 600px) {
+  .not-found .button {
+    width: auto;
+    max-width: none;
+  }
+}

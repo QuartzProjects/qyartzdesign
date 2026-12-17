@@ -1,6 +1,13 @@
 import type { Page } from "@playwright/test";
 
-export const servicePaths = ["/interior-design", "/retail-commercial", "/3d-design"];
+export const servicePaths = [
+  "/interior-design",
+  "/retail-commercial",
+  "/3d-design",
+  "/ffe-specification",
+  "/residential-build",
+  "/commercial-fit-out",
+];
 
 /**
  * The suite normally runs against a local build, which behaves like a preview: drafts
@@ -112,4 +119,15 @@ export async function fillEnquiry(page: Page, overrides: Partial<typeof validEnq
   await page.getByRole("radio", { name: "Interior Design" }).check();
   await page.getByLabel("Budget").selectOption("75k-150k");
   await page.getByLabel("About your project").fill(v.message);
+}
+
+/**
+ * Resolves once React has hydrated the header, so scroll and hover handlers are attached.
+ * (The server HTML works on its own; tests of scripted behaviour must not race it.)
+ */
+export async function waitForHydration(page: Page) {
+  await page.waitForFunction(() => {
+    const header = document.querySelector(".site-header");
+    return !!header && Object.keys(header).some((key) => key.startsWith("__reactFiber"));
+  });
 }

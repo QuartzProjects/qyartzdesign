@@ -41,15 +41,24 @@ test.describe("layout holds at every size", () => {
         // Every image actually loaded.
         const broken = await page.evaluate(() =>
           Array.from(document.images)
-            .filter((img) => !img.closest("[hidden]") && (!img.complete || img.naturalWidth === 0))
+            // Pictures inside a closed disclosure (the Services menu) aren't drawn, so aren't fetched yet.
+            .filter((img) => !img.closest("[hidden], details:not([open]) > :not(summary)"))
+            .filter((img) => !img.complete || img.naturalWidth === 0)
             .map((img) => img.currentSrc || img.src),
         );
         expect(broken, `${route} broken images`).toEqual([]);
 
-        // Body copy never drops below a readable size.
+        // Body copy never drops below a readable size. Tracked capitals (field labels at 11.5px,
+        // picture tags at 10.5px) read larger than their size, so they may go a little smaller.
         const tiny = await page.evaluate(() =>
           Array.from(document.querySelectorAll<HTMLElement>("main p, main li, main a, main label, main button"))
-            .filter((el) => el.offsetParent !== null && parseFloat(getComputedStyle(el).fontSize) < 12)
+            .filter((el) => {
+              if (el.offsetParent === null) return false;
+              const style = getComputedStyle(el);
+              const size = parseFloat(style.fontSize);
+              const capitals = style.textTransform === "uppercase" && parseFloat(style.letterSpacing) >= size * 0.1;
+              return size < (capitals ? 10.5 : 12);
+            })
             .map((el) => el.textContent?.trim().slice(0, 40)),
         );
         expect(tiny, `${route} text under 12px`).toEqual([]);
@@ -67,14 +76,15 @@ test.describe("layout holds at every size", () => {
     await page.setViewportSize({ width: 899, height: 800 });
     await expect(page.locator(".nav-list--left")).toBeHidden();
     await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
-    await expect(page.locator(".header-enquire-compact")).toBeVisible();
+    // On phones the call and consultation links move to the bar at the foot of the screen.
+    await expect(page.locator(".nav-list--right")).toBeHidden();
   });
 
   test("header logo stays centred on the page", async ({ page }) => {
     for (const width of [375, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
-      const box = await page.locator(".site-header__inner .brand img").boundingBox();
+      const box = await page.locator(".site-header__bar .brand").boundingBox();
       expect(Math.abs(box!.x + box!.width / 2 - width / 2), `logo centre at ${width}`).toBeLessThanOrEqual(1);
     }
   });
@@ -84,8 +94,9 @@ test.describe("layout holds at every size", () => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const hero = await page.locator(".hero__media").boundingBox();
-    expect(Math.round(hero!.width)).toBe(1296);
-    expect(Math.round(hero!.height)).toBe(620);
+    // The wide frame is the window less 4vw a side (57.6px at 1440), up to 1376px.
+    expect(Math.round(hero!.width)).toBe(1325);
+    expect(Math.round(hero!.height)).toBe(634);
     const cards = page.locator(".work-card__link");
     await expect(cards).toHaveCount(4);
     const first = await cards.first().boundingBox();
@@ -96,6 +107,6 @@ test.describe("layout holds at every size", () => {
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(bg).toBe("rgb(30, 25, 18)");
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    expect(Math.abs(height - 2733)).toBeLessThanOrEqual(6);
+    expect(Math.abs(height - 3606)).toBeLessThanOrEqual(6);
   });
 });

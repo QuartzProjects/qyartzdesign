@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 
-import { CtaBand } from "@/components/CtaBand";
+import { ConsultationBand } from "@/components/ConsultationBand";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { WorkIndex } from "@/components/WorkIndex";
 import { pageMetadata } from "@/lib/metadata";
 import { cover, projects } from "@/lib/projects";
-import { services } from "@/lib/services";
+import { offeredServices } from "@/lib/services";
 import { siteUrl } from "@/lib/site";
 
 const description =
@@ -42,6 +43,7 @@ export default function WorkPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
+      <Breadcrumbs trail={[{ name: "Work", href: "/work" }]} />
       <header className="page-intro wrap">
         <span className="eyebrow">Portfolio</span>
         <h1 className="page-title">
@@ -57,10 +59,14 @@ export default function WorkPage() {
         <h2 id="work-index-heading" className="visually-hidden">
           Projects
         </h2>
-        <WorkIndex filters={services.map((s) => ({ key: s.key, label: s.filterLabel }))} />
+        <WorkIndex
+          filters={offeredServices()
+            .filter((s) => projects.some((p) => p.services.includes(s.key)))
+            .map((s) => ({ key: s.key, label: s.filterLabel }))}
+        />
       </section>
 
-      <CtaBand />
+      <ConsultationBand />
     </>
   );
 }

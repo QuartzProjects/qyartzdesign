@@ -41,10 +41,10 @@ test.describe("mobile menu @mobile", () => {
   test("every menu link navigates and closes the menu", async ({ page }) => {
     const cases: [string, RegExp, string][] = [
       ["Studio", /\/studio$/, "h1"],
-      ["Enquire", /\/enquire$/, "h1"],
+      ["Book a consultation", /\/enquire$/, "h1"],
       ["Work", /\/work$/, "h1"],
       ["Interior Design", /\/interior-design$/, "h1"],
-      ["3D Design", /\/3d-design$/, "h1"],
+      ["3D Design & Visualisation", /\/3d-design$/, "h1"],
     ];
     await page.goto("/studio");
     for (const [label, url, target] of cases) {
@@ -63,7 +63,7 @@ test.describe("mobile menu @mobile", () => {
     await page.goto("/studio");
     await page.getByRole("button", { name: "Menu" }).tap();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("link", { name: "0208 036 1217" })).toHaveAttribute("href", "tel:+442080361217");
+    await expect(dialog.getByRole("link", { name: "Call 0208 036 1217" })).toHaveAttribute("href", "tel:+442080361217");
     await expect(dialog.getByRole("link", { name: "Studio", exact: true })).toHaveAttribute("aria-current", "page");
     await dialog.getByRole("button", { name: "Close" }).tap();
     await expect(dialog).toBeHidden();
@@ -98,15 +98,16 @@ test.describe("mobile menu @mobile", () => {
     await page.goto("/");
     for (const loc of [
       page.getByRole("button", { name: "Menu" }),
-      page.locator(".header-enquire-compact"),
       page.getByRole("link", { name: "Begin your project" }),
-      page.getByRole("link", { name: "Request a consultation" }),
+      page.locator(".consult-band").getByRole("link", { name: /Book a consultation/ }),
+      page.locator(".action-bar").getByRole("link", { name: /Call/ }),
+      page.locator(".action-bar").getByRole("link", { name: "Book a consultation" }),
     ]) {
       const box = await loc.boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
     }
     await page.getByRole("button", { name: "Menu" }).tap();
-    const links = page.getByRole("dialog").locator(".mobile-menu__link");
+    const links = page.getByRole("dialog").locator("a[href], button");
     for (let i = 0; i < (await links.count()); i++) {
       const box = await links.nth(i).boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);

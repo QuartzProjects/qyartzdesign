@@ -3,16 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import logoLockup from "@/assets/logo-lockup.png";
-import { services } from "@/lib/services";
-import { SERVICES_MENU, navLeft, navRight, site, type NavItem } from "@/lib/site";
+import logoMark from "@/assets/logo-mark.png";
+import { MegaMenu, isCurrent, type MenuFeature, type MenuGroup, type MenuService } from "@/components/MegaMenu";
+import { consultation, navLinks, site } from "@/lib/site";
 
-function isCurrent(pathname: string, href: string) {
-  if (href.includes("#")) return false;
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
+/** Scrolled this far, the header shrinks; past HIDE_AFTER, scrolling down slides it away. */
+const CONDENSE_AFTER = 80;
+const HIDE_AFTER = 120;
 
 /** Keeps a piece of state in step with the route: it resets when the path changes. */
 function useResetOnRouteChange(pathname: string, reset: () => void) {
@@ -23,115 +23,99 @@ function useResetOnRouteChange(pathname: string, reset: () => void) {
   }
 }
 
-function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
-  return (
-    <Link
-      href={item.href}
-      className={`nav-link${item.href === "/enquire" ? " nav-link--accent" : ""}`}
-      aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
-    >
-      {item.label}
-    </Link>
-  );
+function typingIn(element: Element | null) {
+  return element instanceof HTMLElement && element.matches("input:not([type=checkbox], [type=radio]), textarea, select");
 }
 
 /**
- * "Services" opens a short menu of the three service pages. It is a native
- * <details> disclosure, so it works before (and without) JavaScript; once
- * hydrated it also closes on Escape, an outside click or focus leaving it.
+ * The site header.
+ *
+ * Desktop: Services (mega menu), Work and Studio on the left, the logo in the middle,
+ * the phone number and "Book a consultation" on the right. Phones: Menu, the logo, and
+ * a full-screen menu (the Call / Book bar sits at the foot of the screen; MobileActionBar).
+ *
+ * The header's own height is reserved in the page, and the bar inside it is fixed: it
+ * condenses after 80px of scrolling, slides away while scrolling down and returns on any
+ * scroll up, without moving the page. It stays put while a menu is open, while focus is in
+ * it, and while someone is typing in a form field.
  */
-function ServicesMenu({ pathname }: { pathname: string }) {
-  const ref = useRef<HTMLDetailsElement>(null);
-  const [open, setOpen] = useState(false);
-  useResetOnRouteChange(pathname, () => setOpen(false));
-
-  useEffect(() => {
-    if (!open) return;
-    const details = ref.current;
-    const outside = (target: EventTarget | null) => !(target instanceof Node && details?.contains(target));
-    const onPointer = (event: PointerEvent) => outside(event.target) && setOpen(false);
-    const onFocus = (event: FocusEvent) => outside(event.target) && setOpen(false);
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      details?.querySelector("summary")?.focus();
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("focusin", onFocus);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("focusin", onFocus);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  const current = services.some((s) => isCurrent(pathname, s.href));
-  return (
-    // The summary's click (mouse, Enter or Space) drives the state directly. Leaving it to the
-    // native toggle event races: that event fires late and is merged when the menu is closed
-    // and reopened quickly, which left it open with the outside-click handler detached.
-    // onToggle still picks up opens the browser makes itself, such as find-in-page.
-    <details
-      ref={ref}
-      className="nav-services"
-      open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary
-        className={`nav-link nav-services__toggle${current ? " is-current" : ""}`}
-        onClick={(event) => {
-          event.preventDefault();
-          setOpen((wasOpen) => !wasOpen);
-        }}
-      >
-        Services
-        <span className="nav-services__caret" aria-hidden="true" />
-      </summary>
-      <div className="nav-services__panel">
-        <ul>
-          {services.map((service) => (
-            <li key={service.key}>
-              <Link
-                href={service.href}
-                className="nav-services__link"
-                aria-current={isCurrent(pathname, service.href) ? "page" : undefined}
-                onClick={() => setOpen(false)}
-              >
-                <span className="service__numeral" aria-hidden="true">
-                  {service.numeral}
-                </span>
-                <span className="nav-services__title">{service.title}</span>
-                <span className="nav-services__summary">{service.summary}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </details>
-  );
-}
-
-export function SiteHeader() {
+export function SiteHeader({
+  services,
+  groups,
+  feature,
+}: {
+  services: MenuService[];
+  groups: MenuGroup[];
+  feature: MenuFeature;
+}) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
 
   const close = useCallback((returnFocus = true) => {
-    // Release the scroll lock straight away so an in-page link (/#services) can
-    // scroll as soon as the menu closes.
+    // Release the scroll lock straight away so an in-page link can scroll as soon as the menu closes.
     document.documentElement.classList.remove("menu-open");
-    setOpen(false);
+    setMenuOpen(false);
     if (returnFocus) requestAnimationFrame(() => toggleRef.current?.focus());
   }, []);
 
-  // Close the menu whenever the route changes (e.g. browser back button).
-  useResetOnRouteChange(pathname, () => setOpen(false));
+  // Close both menus whenever the route changes (including the browser's Back button).
+  useResetOnRouteChange(pathname, () => {
+    setMenuOpen(false);
+    setMegaOpen(false);
+  });
 
+  // Condense and hide on scroll: one passive listener, at most one update a frame.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    let lastY = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      // Keyboard focus in the header holds it too (a mouse click on a link doesn't).
+      const active = document.activeElement;
+      const holding =
+        busy.current || (header.contains(active) && active?.matches(":focus-visible")) || typingIn(active);
+      let hidden = header.dataset.hidden === "true";
+      if (y < lastY || y <= HIDE_AFTER || holding) hidden = false;
+      else if (y > lastY) hidden = true;
+      lastY = y;
+      header.dataset.condensed = String(y > CONDENSE_AFTER);
+      header.dataset.hidden = String(hidden);
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+    // Tabbing back into a hidden header brings it back.
+    const onFocus = () => {
+      header.dataset.hidden = "false";
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    header.addEventListener("focusin", onFocus);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      header.removeEventListener("focusin", onFocus);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  // An open menu holds the bar in place (and brings it back if it had slid away).
+  useEffect(() => {
+    busy.current = menuOpen || megaOpen;
+    if (busy.current && headerRef.current) headerRef.current.dataset.hidden = "false";
+  }, [menuOpen, megaOpen]);
+
+  // The phone menu: a modal dialog with focus held inside it.
   useEffect(() => {
     const root = document.documentElement;
-    if (!open) {
+    if (!menuOpen) {
       root.classList.remove("menu-open");
       return;
     }
@@ -161,8 +145,7 @@ export function SiteHeader() {
       }
     };
 
-    // If the window is widened past the mobile breakpoint, the menu no longer
-    // applies, so drop it rather than leave the page scroll-locked.
+    // Widened past the phone layout, the menu no longer applies: drop it and the scroll lock.
     const desktop = window.matchMedia("(min-width: 900px)");
     const onResize = () => desktop.matches && close(false);
 
@@ -173,60 +156,95 @@ export function SiteHeader() {
       desktop.removeEventListener("change", onResize);
       root.classList.remove("menu-open");
     };
-  }, [open, close]);
+  }, [menuOpen, close]);
 
   const onMenuLink = () => close(false);
-  const menuLinks = [...navLeft, ...navRight].filter((item): item is NavItem => item !== SERVICES_MENU);
+  // The phone menu's sections rise in one after another.
+  const rise = (i: number) => ({ "--i": Math.min(i, 7) }) as CSSProperties;
 
   return (
-    <header className="site-header">
-      <nav className="site-header__inner wrap-wide" aria-label="Main">
-        <ul className="nav-list nav-list--left">
-          {navLeft.map((item) =>
-            item === SERVICES_MENU ? (
-              <li key={item}>
-                <ServicesMenu pathname={pathname} />
-              </li>
-            ) : (
-              <li key={item.href}>
-                <NavLink item={item} pathname={pathname} />
-              </li>
-            ),
-          )}
-        </ul>
-
-        <button
-          ref={toggleRef}
-          type="button"
-          className="menu-toggle"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen(true)}
-        >
-          <span className="menu-toggle__icon" aria-hidden="true" />
-          <span className="menu-toggle__label">Menu</span>
-        </button>
-
-        <Link href="/" className="brand" aria-label={`${site.name}, home`}>
-          <Image src={logoLockup} alt="" width={81} height={73} loading="eager" sizes="81px" quality={85} />
-        </Link>
-
-        <ul className="nav-list nav-list--right">
-          {navRight.map((item) => (
-            <li key={item.href}>
-              <NavLink item={item} pathname={pathname} />
+    <header ref={headerRef} className="site-header" data-condensed="false" data-hidden="false">
+      <div className="site-header__bar">
+        <nav className="site-header__inner wrap-wide" aria-label="Main">
+          <ul className="nav-list nav-list--left">
+            <li>
+              <MegaMenu
+                pathname={pathname}
+                services={services}
+                groups={groups}
+                feature={feature}
+                open={megaOpen}
+                onOpenChange={setMegaOpen}
+              />
             </li>
-          ))}
-        </ul>
+            {navLinks.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="nav-link"
+                  aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-        <Link
-          href="/enquire"
-          className="nav-link nav-link--accent header-enquire-compact"
-          aria-current={isCurrent(pathname, "/enquire") ? "page" : undefined}
-        >
-          Enquire
-        </Link>
-      </nav>
+          <button
+            ref={toggleRef}
+            type="button"
+            className="menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen(true)}
+          >
+            <span className="menu-toggle__icon" aria-hidden="true" />
+            <span className="menu-toggle__label">Menu</span>
+          </button>
+          {/* Without JavaScript the menu can't open, so "Menu" leads to the footer's links. */}
+          <a className="menu-toggle menu-toggle--static" href="#site-footer">
+            <span className="menu-toggle__icon" aria-hidden="true" />
+            <span className="menu-toggle__label">Menu</span>
+          </a>
+
+          <Link href="/" className="brand" aria-label={`${site.name}, home`}>
+            <Image
+              className="brand__lockup"
+              src={logoLockup}
+              alt=""
+              width={103}
+              height={92}
+              loading="eager"
+              sizes="(min-width: 900px) 103px, 63px"
+              quality={85}
+            />
+            <Image
+              className="brand__mark"
+              src={logoMark}
+              alt=""
+              width={39}
+              height={40}
+              loading="eager"
+              sizes="39px"
+              quality={85}
+            />
+          </Link>
+
+          <div className="nav-list nav-list--right">
+            <a className="nav-link nav-phone" href={site.phone.href}>
+              <span className="visually-hidden">Call </span>
+              {site.phone.display}
+            </a>
+            <Link
+              href={consultation.href}
+              className="button button--outline button--small"
+              aria-current={isCurrent(pathname, consultation.href) ? "page" : undefined}
+            >
+              {consultation.label}
+            </Link>
+          </div>
+        </nav>
+      </div>
 
       <div
         id="mobile-menu"
@@ -235,58 +253,71 @@ export function SiteHeader() {
         role="dialog"
         aria-modal="true"
         aria-label="Site menu"
-        hidden={!open}
+        hidden={!menuOpen}
       >
         <div className="mobile-menu__bar wrap-wide">
-          <button type="button" className="menu-toggle menu-toggle--close" onClick={() => close()} data-autofocus>
+          <button type="button" className="menu-toggle" onClick={() => close()} data-autofocus>
             <span className="menu-toggle__icon menu-toggle__icon--close" aria-hidden="true" />
             <span className="menu-toggle__label">Close</span>
           </button>
           <Link href="/" className="brand" aria-label={`${site.name}, home`} onClick={onMenuLink}>
-            <Image src={logoLockup} alt="" width={81} height={73} sizes="81px" quality={85} />
+            <Image className="brand__lockup" src={logoLockup} alt="" width={63} height={56} sizes="63px" quality={85} />
           </Link>
           <span aria-hidden="true" />
         </div>
-        <ul className="mobile-menu__list">
-          <li className="mobile-menu__group" style={{ "--i": 0 } as React.CSSProperties}>
-            <span className="eyebrow" id="mobile-menu-services">
-              Services
-            </span>
-            <ul className="mobile-menu__sublist" aria-labelledby="mobile-menu-services">
-              {services.map((service) => (
-                <li key={service.key}>
-                  <Link
-                    href={service.href}
-                    className="mobile-menu__sublink"
-                    aria-current={isCurrent(pathname, service.href) ? "page" : undefined}
-                    onClick={onMenuLink}
-                  >
-                    <span className="service__numeral" aria-hidden="true">
-                      {service.numeral}
-                    </span>
-                    {service.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </li>
-          {menuLinks.map((item, i) => (
-            <li key={item.href} style={{ "--i": i + 1 } as React.CSSProperties}>
-              <Link
-                href={item.href}
-                className="mobile-menu__link"
-                aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
-                onClick={onMenuLink}
-              >
-                {item.label}
-              </Link>
-            </li>
+
+        <div className="mobile-menu__body wrap">
+          {groups.map((group, i) => (
+            <section key={group.key} className="mobile-menu__group" style={rise(i)} aria-labelledby={`menu-${group.key}`}>
+              <p className="eyebrow" id={`menu-${group.key}`}>
+                {group.label}
+              </p>
+              <ul className="mobile-menu__sublist" aria-labelledby={`menu-${group.key}`}>
+                {services
+                  .filter((s) => s.group === group.key)
+                  .map((service) => (
+                    <li key={service.key}>
+                      <Link
+                        href={service.href}
+                        className="mobile-menu__sublink"
+                        aria-current={isCurrent(pathname, service.href) ? "page" : undefined}
+                        onClick={onMenuLink}
+                      >
+                        <span className="numeral" aria-hidden="true">
+                          {service.numeral}
+                        </span>
+                        {service.title}
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            </section>
           ))}
-        </ul>
-        <div className="mobile-menu__contact">
-          <a href={site.phone.href}>{site.phone.display}</a>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
-          <span>{site.area}</span>
+
+          <ul className="mobile-menu__links" style={rise(groups.length)}>
+            {navLinks.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="mobile-menu__link"
+                  aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+                  onClick={onMenuLink}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mobile-menu__actions" style={rise(groups.length + 1)}>
+            <Link href={consultation.href} className="button button--solid" onClick={onMenuLink}>
+              {consultation.label}
+            </Link>
+            <a href={site.phone.href} className="button button--outline">
+              Call {site.phone.display}
+            </a>
+            <p className="mobile-menu__area">{site.area}</p>
+          </div>
         </div>
       </div>
     </header>

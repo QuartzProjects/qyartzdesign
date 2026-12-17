@@ -138,9 +138,17 @@ npm run build && npm start
   `tests/e2e/tap-targets.spec.ts` checks this on every page, in the menus and in each
   state of the enquiry form, on a phone and a desktop. Links inside a sentence get
   their extra height from invisible padding, so the text doesn't move (see "Tap
-  targets" in `src/app/globals.css`).
-- **Motion.** Nothing moves as you scroll. With "reduce motion" switched on, the menus
-  and the portfolio filter change at once, and the lightbox only fades.
+  targets" in `src/styles/controls.css`).
+- **Header.** It condenses once the page has scrolled 80px, slides away while you scroll
+  down and comes back on any scroll up. It stays put while a menu is open, while someone
+  is typing in a form, and when a keyboard user tabs into it. Its height is reserved in
+  the page, so nothing below it moves.
+- **Phone action bar.** Below 900px, Call and "Book a consultation" stay at the foot of
+  the screen. It needs no JavaScript; the stylesheet hides it on `/enquire`, while the menu
+  or lightbox is open, and while a text field has focus (so it never sits on the keyboard).
+- **Motion.** Nothing is animated in step with scrolling. With "reduce motion" switched
+  on, the header and menus change at once, the portfolio filter changes at once, and
+  the lightbox only fades.
 
 ## Tests
 

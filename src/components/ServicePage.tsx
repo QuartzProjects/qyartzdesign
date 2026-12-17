@@ -1,19 +1,19 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment } from "react";
+import { notFound } from "next/navigation";
 
-import { CtaBand } from "@/components/CtaBand";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ConsultationBand } from "@/components/ConsultationBand";
+import { Emphasis } from "@/components/Emphasis";
 import { JsonLd } from "@/components/JsonLd";
 import { WorkGrid, type WorkTile } from "@/components/WorkGrid";
-import { getProject, projectsFor, type ProjectImage } from "@/lib/projects";
-import { services, type Service } from "@/lib/services";
+import { getProject, relatedProjects, type ProjectImage } from "@/lib/projects";
+import { pageMetadata } from "@/lib/metadata";
+import { getService, offeredServices, type Service, type ServiceKey } from "@/lib/services";
 import { site, siteUrl } from "@/lib/site";
 
 /** Renders "Words with an *emphasised* word." with the starred word in italic gold. */
-export function Emphasis({ text }: { text: string }) {
-  return text.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <em key={i}>{part}</em> : <Fragment key={i}>{part}</Fragment>));
-}
-
 /** The pictures each service page leads with and the work it shows. */
 function pageMedia(service: Service): { hero: ProjectImage[]; position?: string; tiles: WorkTile[] } {
   if (service.key === "3d-design") {
@@ -27,16 +27,29 @@ function pageMedia(service: Service): { hero: ProjectImage[]; position?: string;
       })),
     };
   }
-  const work = projectsFor(service.key);
-  if (service.key === "interior-design") {
-    return { hero: [getProject("residential-refurbishment")!.gallery[0]!], position: "50% 60%", tiles: work.map((p) => ({ project: p })) };
-  }
-  return { hero: [getProject("boutique-fit-out")!.gallery[0]!], position: "50% 55%", tiles: work.map((p) => ({ project: p })) };
+  return {
+    hero: [{ src: service.image.src, alt: service.image.alt }],
+    position: service.image.position,
+    tiles: relatedProjects(service).map((p) => ({ project: p })),
+  };
+}
+
+/** Each service page's own title, description and social card. */
+export function serviceMetadata(key: ServiceKey): Metadata {
+  const service = getService(key)!;
+  return pageMetadata({ title: service.seo.title, description: service.seo.description, path: service.href });
+}
+
+/** The page for one service, or a 404 while the service is switched off (see services.ts). */
+export function ServicePageFor({ serviceKey }: { serviceKey: ServiceKey }) {
+  const service = getService(serviceKey);
+  if (!service?.offered) notFound();
+  return <ServicePage service={service} />;
 }
 
 export function ServicePage({ service }: { service: Service }) {
   const { hero, position, tiles } = pageMedia(service);
-  const others = services.filter((s) => s.key !== service.key);
+  const others = offeredServices().filter((s) => s.key !== service.key && s.group === service.group);
   const url = `${siteUrl()}${service.href}`;
 
   const jsonLd = {
@@ -71,19 +84,14 @@ export function ServicePage({ service }: { service: Service }) {
           acceptedAnswer: { "@type": "Answer", text: faq.answer },
         })),
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl()}/` },
-          { "@type": "ListItem", position: 2, name: service.title, item: url },
-        ],
-      },
     ],
   };
 
   return (
     <>
       <JsonLd data={jsonLd} />
+      {/* TODO(phase 2.2): Home / Services / this service, once the services page exists. */}
+      <Breadcrumbs trail={[{ name: service.title, href: service.href }]} />
 
       <section className="page-intro wrap" aria-labelledby="service-heading">
         <span className="eyebrow">
@@ -116,7 +124,7 @@ export function ServicePage({ service }: { service: Service }) {
               quality={85}
               // The first image is the largest thing on screen: fetch it first.
               {...(i === 0 ? { preload: true, fetchPriority: "high" as const } : { loading: "eager" as const })}
-              sizes={hero.length > 1 ? "(min-width: 900px) 30vw, (min-width: 600px) 31vw, 90vw" : "(min-width: 1440px) 1296px, 90vw"}
+              sizes={hero.length > 1 ? "(min-width: 900px) 30vw, (min-width: 600px) 31vw, 90vw" : "(min-width: 1440px) 1376px, 92vw"}
               style={position ? { objectPosition: position } : undefined}
             />
           </div>
@@ -202,7 +210,7 @@ export function ServicePage({ service }: { service: Service }) {
         </ul>
       </nav>
 
-      <CtaBand heading={service.cta.heading} action={service.cta.action} href={`/enquire?type=${service.key}`} />
+      <ConsultationBand heading={service.cta.heading} action={service.cta.action} href={`/enquire?type=${service.key}`} />
     </>
   );
 }

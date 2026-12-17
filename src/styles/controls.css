@@ -1,0 +1,236 @@
+/* ----- Buttons ----------------------------------------------------------- */
+
+/*
+ * Solid (gold fill) for the one main action in view, outline for the rest. `--small`
+ * is the header's size. An arrow in a <span class="button__arrow"> nudges forward on
+ * hover and focus.
+ */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 52px;
+  /* The tracking adds space after the last letter, so the left side gets a little more. */
+  padding: 0 calc(28px - 0.1em) 0 calc(28px + 0.1em);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.22s var(--ease),
+    color 0.22s var(--ease),
+    border-color 0.22s var(--ease);
+}
+
+.button--small {
+  min-height: 44px;
+  padding: 0 calc(20px - 0.1em) 0 calc(20px + 0.1em);
+}
+
+.button--solid {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.button--solid:hover {
+  background: var(--gold-bright);
+  border-color: var(--gold-bright);
+}
+
+.button--outline {
+  background: transparent;
+  color: var(--gold);
+}
+
+.button--outline:hover {
+  background: var(--wash);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+.button:focus-visible,
+.text-link:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 4px;
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button[disabled],
+.button[aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.button__arrow,
+.text-link__arrow {
+  display: inline-block;
+  font-weight: 400;
+  letter-spacing: 0;
+  transition: transform 0.22s var(--ease);
+}
+
+:is(.button, .text-link):is(:hover, :focus-visible) :is(.button__arrow, .text-link__arrow) {
+  transform: translateX(4px);
+}
+
+/* ----- Text links --------------------------------------------------------- */
+
+/*
+ * A quieter action: small tracked capitals in gold over a hairline that draws back from
+ * left to right on hover. A 44px box, so it is easy to tap.
+ */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: linear-gradient(currentColor, currentColor) no-repeat 100% calc(50% + 12px) / 100% 1px;
+  transition:
+    background-size 0.32s var(--ease),
+    color 0.22s var(--ease);
+}
+
+.text-link:hover,
+.text-link:focus-visible {
+  background-size: 0% 1px;
+  color: var(--gold-bright);
+}
+
+/* ----- Status tags -------------------------------------------------------- */
+
+/* "3D visualisation", set over the top-left corner of a picture (or inline with --inline). */
+.tag {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px 5px;
+  border: 1px solid var(--line-soft);
+  background: var(--tag-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  pointer-events: none;
+}
+
+.tag--inline {
+  position: static;
+  align-self: flex-start;
+}
+
+/* ----- Filter chips ------------------------------------------------------- */
+
+/* A pill that filters a list; the chosen one is solid gold. Counts sit in a <sup>. */
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.chip sup {
+  position: relative;
+  top: -0.45em;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  line-height: 0;
+  vertical-align: baseline;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip:hover {
+  border-color: var(--line-hover);
+  color: var(--ink);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+.chip[aria-pressed="true"],
+.chip[aria-current="true"] {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.chip[aria-pressed="true"] sup,
+.chip[aria-current="true"] sup {
+  color: var(--bg);
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ----- Tap targets ------------------------------------------------------- */
+
+/*
+ * Every link and button can be tapped across at least 44px (tests/e2e/tap-targets.spec.ts).
+ * Links that sit in a line of text get that height without moving anything: the padding
+ * widens what can be tapped, and the equal negative margin takes it back out of the
+ * layout. Jost's glyph box is about 1.45em tall, so 22px − 0.7em a side comes to 44px or
+ * a little over at any text size. Positioning the link puts all of that area above the
+ * next line of text, which would otherwise take the taps on its lower half.
+ */
+.eyebrow a,
+.faq__intro a,
+.contact-card dd a,
+.form-alert p a,
+.post__body a {
+  --tap-pad: calc(22px - 0.7em);
+  position: relative;
+  padding-block: var(--tap-pad);
+  margin-block: calc(-1 * var(--tap-pad));
+}

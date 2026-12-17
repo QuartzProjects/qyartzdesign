@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import type { Project, ProjectImage } from "@/lib/projects";
+import { statusLabels, type Project, type ProjectImage } from "@/lib/projects";
 import type { ServiceKey } from "@/lib/services";
 
 export type WorkTile = {
@@ -91,7 +91,11 @@ export function WorkGrid({
               </span>
               {pictures > 1 && <span className="work-card__count">{pictures} images</span>}
               <span className="work-card__caption">
-                {showLabel && <span className="work-card__label">{project.label}</span>}
+                {showLabel && (
+                  <span className="work-card__label">
+                    {project.status === "visualisation" ? statusLabels.visualisation : project.sector}
+                  </span>
+                )}
                 <Heading className="work-card__title">
                   {project.title}
                   <span className="work-card__arrow" aria-hidden="true">

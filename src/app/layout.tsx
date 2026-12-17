@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 
 import logo from "@/assets/logo-lockup.png";
+import menuFeature from "@/assets/work/hostel-coffee-bar-stair.jpg";
 import { JsonLd } from "@/components/JsonLd";
 import { Lightbox } from "@/components/Lightbox";
+import { MobileActionBar } from "@/components/MobileActionBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { services } from "@/lib/services";
+import { offeredServices, serviceGroups, services } from "@/lib/services";
 import { isProductionDeployment, site, siteUrl } from "@/lib/site";
 
 import "./globals.css";
@@ -79,13 +81,27 @@ const businessJsonLd = {
     { "@type": "City", name: "London" },
     { "@type": "AdministrativeArea", name: "South East England" },
   ],
-  knowsAbout: ["Interior design", "Retail design", "Commercial interior design", "3D visualisation"],
-  makesOffer: services.map((s) => ({
+  knowsAbout: offeredServices().map((s) => s.seo.serviceType),
+  makesOffer: offeredServices().map((s) => ({
     "@type": "Offer",
     itemOffered: { "@type": "Service", "@id": `${base}${s.href}#service`, name: s.title, url: `${base}${s.href}` },
   })),
   ...(site.sameAs.length > 0 ? { sameAs: site.sameAs } : {}),
 };
+
+/** What the header's menus list: plain data, so the services' page copy stays out of the browser bundle. */
+const menuServices = offeredServices().map(({ key, href, numeral, title, summary, group }) => ({
+  key,
+  href,
+  numeral,
+  title,
+  summary,
+  group,
+}));
+const menuGroups = serviceGroups.map(({ key, label }) => ({ key, label }));
+// TODO(assets): swap for a picture chosen for the menu once the new renders arrive.
+// The picture is decoration beside the link's own words, so it has no alt text.
+const menuFeatureImage = { src: menuFeature, alt: "" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -102,11 +118,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <SiteHeader />
+        <SiteHeader services={menuServices} groups={menuGroups} feature={menuFeatureImage} />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
         <SiteFooter />
+        <MobileActionBar />
         <Lightbox services={services.map(({ key, href, title }) => ({ key, href, title }))} />
       </body>
     </html>
