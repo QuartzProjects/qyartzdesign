@@ -1,0 +1,85 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components · Quartz Projects</title><link rel="stylesheet" href="quartz.css"><link rel="stylesheet" href="headfont.css"></head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header__bar">
+    <nav class="nav" aria-label="Main">
+      <button type="button" aria-expanded="false">Services <span class="caret"></span></button>
+      <a href="work.html">Work</a>
+      <a href="studio.html">Studio</a>
+    </nav>
+    <a class="brand" href="home.html" aria-label="Quartz Projects, home"><img src="img/logo-lockup.png" alt="Quartz Projects"></a>
+    <div class="nav nav--right">
+      <a class="tel" href="tel:+442080361217">0208 036 1217</a>
+      <a class="btn btn--outline btn--small" href="enquire.html">Book a consultation</a>
+    </div>
+    <button class="menu-btn" type="button" aria-expanded="false"><i></i>Menu</button>
+  </div>
+  <div class="mega" role="region" aria-label="Services">
+    <div class="mega__inner">
+      <div><h4>Design</h4><ul><li><a href="#" class=is-hover><span class="numeral">I</span><strong>Interior Design</strong><span class="s">Homes and period properties, from one room to the whole house.</span></a></li><li><a href="#"><span class="numeral">II</span><strong>Retail &amp; Commercial</strong><span class="s">Shops, hospitality and workplaces that perform as well as they look.</span></a></li><li><a href="#"><span class="numeral">III</span><strong>3D Design &amp; Visualisation</strong><span class="s">Photoreal renders and models, so you decide with confidence.</span></a></li><li><a href="#"><span class="numeral">IV</span><strong>FF&amp;E Specification</strong><span class="s">Furniture, fixtures, lighting and finishes, sourced and scheduled.</span></a></li></ul></div>
+      <div><h4>Build</h4><ul><li><a href="#"><span class="numeral">V</span><strong>Residential Build</strong><span class="s">Extensions, loft conversions, kitchens, bathrooms and full refurbishment.</span></a></li><li><a href="#"><span class="numeral">VI</span><strong>Commercial Fit-Out</strong><span class="s">Retail, office and hospitality fit-out, delivered by one team.</span></a></li></ul>
+        <a class="link" href="services.html" style="margin-top:28px">All services <span class="arrow">→</span></a></div>
+      <div class="mega__feature"><div class="media"><img src="img/axo.jpg" alt=""></div>
+        <p><span class="eyebrow eyebrow--plain">Not sure where to start?</span><br>Tell us about the space and we'll suggest the right scope. <a class="link" href="enquire.html">Start here →</a></p></div>
+    </div>
+  </div>
+</header>
+<div class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="mobile-menu__bar"><img src="img/logo-lockup.png" alt="Quartz Projects"><button class="close-btn" type="button"><span class="x"></span>Close</button></div>
+  <div class="group"><span class="eyebrow">Design</span><ul class="sub"><li><a href="#"><span class="numeral">I</span>Interior Design<span class="arrow">→</span></a></li><li><a href="#"><span class="numeral">II</span>Retail &amp; Commercial<span class="arrow">→</span></a></li><li><a href="#"><span class="numeral">III</span>3D Design &amp; Visualisation<span class="arrow">→</span></a></li><li><a href="#"><span class="numeral">IV</span>FF&amp;E Specification<span class="arrow">→</span></a></li></ul></div>
+  <div class="group"><span class="eyebrow">Build</span><ul class="sub"><li><a href="#"><span class="numeral">V</span>Residential Build<span class="arrow">→</span></a></li><li><a href="#"><span class="numeral">VI</span>Commercial Fit-Out<span class="arrow">→</span></a></li></ul></div>
+  <ul class="primary"><li><a href="#">Work <span class="numeral">→</span></a></li><li><a href="#">Studio <span class="numeral">→</span></a></li></ul>
+  <div class="bottom"><a class="btn btn--solid" href="#">Book a consultation</a><a class="btn btn--outline" href="#">Call 0208 036 1217</a><p>Based in London · Working throughout the UK</p></div>
+</div>
+<main id="main">
+<div class="wrap" style="padding:56px 0 80px;display:grid;gap:56px">
+<section data-c="buttons"><span class="eyebrow">Buttons</span><div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:22px;align-items:center">
+ <a class="btn btn--solid">Book a consultation <span class="arrow">→</span></a><a class="btn btn--solid is-hover">Hover <span class="arrow">→</span></a><a class="btn btn--solid is-focus">Focus</a><a class="btn btn--solid is-disabled">Disabled</a></div>
+ <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;align-items:center"><a class="btn btn--outline">Explore 3D design <span class="arrow">→</span></a><a class="btn btn--outline is-hover">Hover <span class="arrow">→</span></a><a class="btn btn--outline btn--small">Small · 44px</a><a class="link">View our work</a><a class="link is-hover">Link hover</a><a class="link is-focus">Link focus</a></div></section>
+<section data-c="labels" style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
+ <div><span class="eyebrow">Eyebrow</span><p class="meta" style="margin-top:14px">Meta · Retail · Completed</p></div>
+ <div style="position:relative;height:60px"><span class="tag">3D visualisation</span></div>
+ <div><span class="numeral">I · II · III · IV</span></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip is-active">All <sup>12</sup></button><button class="chip">Retail <sup>3</sup></button></div></section>
+<section data-c="fields" class="form-grid" style="grid-template-columns:repeat(4,1fr)">
+ <div class="field"><label>Default</label><div class="input ph">Placeholder</div></div>
+ <div class="field"><label>Focus</label><div class="input focus">07700 900123</div></div>
+ <div class="field"><label>Error</label><div class="input err">sarah@</div><span class="error">Enter an email address like name@example.com</span></div>
+ <div class="field"><label>Select</label><div class="input select">Period house <span style="color:var(--gold)">▾</span></div></div>
+ <div class="field" style="grid-column:span 2"><span class="label">Choice card (radio)</span><div class="choice-grid"><label class="choice on"><strong>A home</strong><span>Selected</span></label><label class="choice"><strong>Hospitality</strong><span>Default</span></label></div></div>
+ <div class="field" style="grid-column:span 2"><span class="label">Choice card (checkbox, small)</span><div class="choice-grid"><label class="choice check choice--sm on"><strong>Kitchen</strong></label><label class="choice check choice--sm"><strong>Bathrooms</strong></label></div></div></section>
+<section data-c="tiles" style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
+ <a class="svc-card"><div class="media" style="aspect-ratio:4/5"><img src="img/bedroom.jpg" alt=""></div><div class="svc-card__body"><span class="numeral">I</span><h3>Service card <span class="arrow">→</span></h3><p>Rest state.</p></div></a>
+ <a class="svc-card is-hover"><div class="media is-hover" style="aspect-ratio:4/5"><img src="img/bedroom.jpg" alt=""></div><div class="svc-card__body"><span class="numeral">I</span><h3>Service card <span class="arrow">→</span></h3><p>Hover: image 1.035, arrow +4px.</p></div></a>
+ <a class="tile"><div class="media" style="aspect-ratio:4/5"><span class="tag">3D visualisation</span><img src="img/hostel-coffee-bar-stair.jpg" alt=""></div><div class="caption"><h3>Project tile</h3><span class="meta">Hospitality</span></div><p class="sum">One-line summary.</p></a>
+ <div><ul class="acc"><li class="open"><button>Accordion, open<span class="pm"></span></button><div class="ans" style="padding-right:0">Answer text at 16px.</div></li><li><button>Accordion, closed<span class="pm"></span></button></li></ul></div></section>
+</div></main>
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div class="footer__brand"><img src="img/logo-lockup.png" alt="Quartz Projects">
+      <p>Interior design, photoreal 3D and build for homes, shops, hospitality and workplaces. One accountable team, from first sketch to handover.</p></div>
+    <div><h4>Services</h4><ul><li><a href="#">Interior Design</a></li><li><a href="#">Retail &amp; Commercial</a></li><li><a href="#">3D Visualisation</a></li><li><a href="#">FF&amp;E Specification</a></li><li><a href="#">Residential Build</a></li><li><a href="#">Commercial Fit-Out</a></li></ul></div>
+    <div><h4>Studio</h4><ul><li><a href="#">Work</a></li><li><a href="#">About the studio</a></li><li><a href="#">How we work</a></li><li><a href="#">Book a consultation</a></li></ul></div>
+    <div><h4>Contact</h4><address><a href="#">0208 036 1217</a><br><a href="#">hello@designbyquartz.com</a><br>Based in London<br>Working throughout the UK</address>
+      <ul style="margin-top:14px"><li><a href="#">Instagram</a></li><li><a href="#">Houzz</a></li></ul></div>
+  </div>
+  <div class="wrap footer__base"><span>© 2026 Quartz Projects · A Quartz London company</span><nav><a href="#">Privacy</a><a href="#">Cookies</a><a href="#">Accessibility</a></nav></div>
+</footer>
+<div class="action-bar"><a class="btn btn--outline" href="tel:+442080361217">Call</a><a class="btn btn--solid" href="enquire.html">Book a consultation</a></div>
+<script>
+(function(){var h=location.hash.replace('#','').split(',');var b=document.body;
+h.forEach(function(k){if(!k)return;
+ if(k==='mega')b.classList.add('show-mega');
+ if(k==='menu')b.classList.add('show-menu');
+ if(k==='lb')b.classList.add('show-lb');
+ if(k==='condensed'){var s=document.querySelector('.site-header');s.classList.add('is-condensed');}
+ if(k.indexOf('step')===0){document.querySelectorAll('.step-panel').forEach(function(p){p.classList.toggle('on',p.dataset.step===k.slice(4));});
+   document.querySelectorAll('.progress li').forEach(function(li,i){var n=+k.slice(4);li.className=i+1<n?'done':(i+1===n?'on':'');});}
+ if(k==='nobar')b.classList.add('nobar');
+ if(k==='focus'){document.querySelectorAll('[data-focus]').forEach(function(e){e.classList.add('is-focus');});}
+ if(k==='hover'){document.querySelectorAll('[data-hover]').forEach(function(e){e.classList.add('is-hover');});}
+});})();
+</script></body></html>
