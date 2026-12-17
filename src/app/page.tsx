@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import heroImage from "@/assets/hero-bar-dining.jpg";
-import { CtaBand } from "@/components/CtaBand";
+import { ConsultationBand } from "@/components/ConsultationBand";
 import { HeroPicture } from "@/components/HeroPicture";
 import { WorkGrid } from "@/components/WorkGrid";
 import { pageMetadata } from "@/lib/metadata";
@@ -73,7 +73,7 @@ export default function HomePage() {
         <WorkGrid items={projects.slice(0, 4)} />
       </section>
 
-      <CtaBand />
+      <ConsultationBand />
     </>
   );
 }

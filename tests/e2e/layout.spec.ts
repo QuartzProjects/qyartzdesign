@@ -107,6 +107,6 @@ test.describe("layout holds at every size", () => {
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(bg).toBe("rgb(30, 25, 18)");
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    expect(Math.abs(height - 2949)).toBeLessThanOrEqual(6);
+    expect(Math.abs(height - 3606)).toBeLessThanOrEqual(6);
   });
 });

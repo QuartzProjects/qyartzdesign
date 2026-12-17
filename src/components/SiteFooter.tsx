@@ -1,25 +1,95 @@
+import Image from "next/image";
 import Link from "next/link";
 
+import logoLockup from "@/assets/logo-lockup.png";
 import { getPublishedPosts } from "@/lib/journal";
-import { site } from "@/lib/site";
+import { offeredServices } from "@/lib/services";
+import { consultation, site } from "@/lib/site";
 
 // Pages are prerendered, so the year is fixed at build time (each deploy).
 const year = new Date().getFullYear();
 
+/**
+ * The footer: the studio, its services, the studio's pages and how to get in touch, then
+ * the copyright line. Without JavaScript the phone layout's "Menu" link leads here.
+ */
 export async function SiteFooter() {
   // The Journal gets a link once there is a published post to read.
   const hasJournal = (await getPublishedPosts()).length > 0;
+  const studioLinks = [
+    { label: "Work", href: "/work" },
+    { label: "About the studio", href: "/studio" },
+    { label: "How we work", href: "/studio#process" },
+    ...(hasJournal ? [{ label: "Journal", href: "/journal" }] : []),
+    { label: consultation.label, href: consultation.href },
+  ];
+
   return (
     <footer id="site-footer" className="site-footer">
-      <p>
-        © {year} {site.name} · <Link href="/">{site.domain}</Link>
-        {hasJournal && (
-          <>
-            {" · "}
-            <Link href="/journal">Journal</Link>
-          </>
-        )}
-      </p>
+      <div className="site-footer__inner wrap">
+        <div className="site-footer__brand">
+          <Link href="/" className="site-footer__logo" aria-label={`${site.name}, home`}>
+            <Image src={logoLockup} alt="" width={76} height={68} sizes="76px" quality={85} />
+          </Link>
+          <p className="site-footer__tagline">{site.tagline}</p>
+          <p className="site-footer__reach">{site.reach}</p>
+        </div>
+
+        <nav className="site-footer__col" aria-labelledby="footer-services">
+          <h2 id="footer-services" className="site-footer__heading">
+            Services
+          </h2>
+          <ul>
+            {offeredServices().map((service) => (
+              <li key={service.key}>
+                <Link href={service.href}>{service.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav className="site-footer__col" aria-labelledby="footer-studio">
+          <h2 id="footer-studio" className="site-footer__heading">
+            Studio
+          </h2>
+          <ul>
+            {studioLinks.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="site-footer__col">
+          <h2 className="site-footer__heading">Contact</h2>
+          <ul>
+            <li>
+              <a href={site.phone.href}>{site.phone.display}</a>
+            </li>
+            <li>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </li>
+            <li className="site-footer__area">{site.area}</li>
+            {site.socials.map((social) => (
+              <li key={social.href}>
+                <a href={social.href} rel="me noopener" target="_blank">
+                  {social.label}
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="site-footer__base wrap">
+        <p>
+          © {year} {site.name}
+        </p>
+        <p>{site.relationship}</p>
+        {/* TODO: Privacy and Accessibility join this row with their pages (phase 2.7). */}
+      </div>
     </footer>
   );
 }

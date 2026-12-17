@@ -5,6 +5,7 @@ import logo from "@/assets/logo-lockup.png";
 import menuFeature from "@/assets/work/hostel-coffee-bar-stair.jpg";
 import { JsonLd } from "@/components/JsonLd";
 import { Lightbox } from "@/components/Lightbox";
+import { MobileActionBar } from "@/components/MobileActionBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { offeredServices, serviceGroups, services } from "@/lib/services";
@@ -122,6 +123,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <MobileActionBar />
         <Lightbox services={services.map(({ key, href, title }) => ({ key, href, title }))} />
       </body>
     </html>

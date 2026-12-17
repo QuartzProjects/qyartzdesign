@@ -1,6 +1,7 @@
 import type { StaticImageData } from "next/image";
 
 import type { ServiceKey } from "./services";
+import { site } from "./site";
 
 /*
  * Content slots. Each section that reads from here renders nothing until real content
@@ -62,5 +63,29 @@ export const processStages: { numeral: string; title: string; text: string }[] =
     numeral: "V",
     title: "Handover",
     text: "Every detail checked against the design before the space is handed back to you.",
+  },
+];
+
+/**
+ * What happens after someone gets in touch, as the consultation band at the foot of most
+ * pages tells it. Kept free of promises the studio hasn't made (no fees, no timescales
+ * beyond the reply time in site.ts).
+ * TODO(client): confirm the three steps.
+ */
+export const consultationSteps: { numeral: string; title: string; text: string }[] = [
+  {
+    numeral: "I",
+    title: "Tell us about the space",
+    text: "A few lines on the project, the scope and your timing, by the form, phone or email.",
+  },
+  {
+    numeral: "II",
+    title: "We come back to you",
+    text: `A reply ${site.replyPromise}, to find a time to talk it through.`,
+  },
+  {
+    numeral: "III",
+    title: "A first consultation",
+    text: "What you have in mind, what it would take, and the right mix of design, 3D and build.",
   },
 ];

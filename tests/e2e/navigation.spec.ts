@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { routes, trackErrors } from "./helpers";
+import { routes, servicePaths, trackErrors } from "./helpers";
 
 test.describe("links and navigation", () => {
   test("every internal link on every page resolves, and every #anchor exists", async ({ page, request }) => {
@@ -71,12 +71,52 @@ test.describe("links and navigation", () => {
     expect(errors).toEqual([]);
   });
 
+  test("the footer lists every service and the studio's pages, and how to get in touch", async ({ page }) => {
+    await page.goto("/");
+    const footer = page.locator("footer.site-footer");
+    const services = footer.getByRole("navigation", { name: "Services" }).getByRole("link");
+    expect(await services.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(servicePaths);
+    const studio = footer.getByRole("navigation", { name: "Studio" });
+    await expect(studio.getByRole("link", { name: "Work", exact: true })).toHaveAttribute("href", "/work");
+    await expect(studio.getByRole("link", { name: "About the studio" })).toHaveAttribute("href", "/studio");
+    await expect(studio.getByRole("link", { name: "Book a consultation" })).toHaveAttribute("href", "/enquire");
+    await studio.getByRole("link", { name: "How we work" }).click();
+    await expect(page).toHaveURL(/\/studio#process$/);
+    await expect(page.locator("#process")).toBeInViewport();
+    await expect(footer.getByRole("link", { name: "0208 036 1217" })).toHaveAttribute("href", "tel:+442080361217");
+    await expect(footer.getByText("A Quartz London company")).toBeVisible();
+  });
+
+  test("inner pages show where they sit, for people and search engines", async ({ page }) => {
+    const pages: [string, string[]][] = [
+      ["/work", ["Home", "Work"]],
+      ["/work/period-office", ["Home", "Work", "Period Office"]],
+      ["/studio", ["Home", "Studio"]],
+      ["/enquire", ["Home", "Book a consultation"]],
+      [servicePaths[0]!, ["Home", "Interior Design"]],
+    ];
+    for (const [path, trail] of pages) {
+      await page.goto(path);
+      const nav = page.getByRole("navigation", { name: "Breadcrumb" });
+      expect(await nav.getByRole("listitem").allTextContents(), path).toEqual(trail);
+      await expect(nav.locator("[aria-current=page]")).toHaveText(trail.at(-1)!);
+      const lists = (await page.locator('script[type="application/ld+json"]').allTextContents())
+        .map((text) => JSON.parse(text))
+        .flatMap((json) => json["@graph"] ?? [json])
+        .filter((node) => node["@type"] === "BreadcrumbList");
+      expect(lists, path).toHaveLength(1);
+      expect(lists[0].itemListElement.map((item: { name: string }) => item.name)).toEqual(trail);
+    }
+    await page.goto("/");
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toHaveCount(0);
+  });
+
   test("calls to action lead to the enquiry form", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Begin your project" }).click();
     await expect(page).toHaveURL(/\/enquire$/);
     await page.goBack();
-    await page.getByRole("link", { name: "Request a consultation" }).click();
+    await page.locator(".consult-band").getByRole("link", { name: /Book a consultation/ }).click();
     await expect(page).toHaveURL(/\/enquire$/);
     await expect(page.getByLabel("Name")).toBeVisible();
   });

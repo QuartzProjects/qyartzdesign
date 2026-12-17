@@ -326,7 +326,7 @@ test.describe("enquiry form without JavaScript", () => {
 
   test("content is visible on every page", async ({ page }) => {
     await page.goto("/");
-    for (const sel of [".service", ".work-card", ".cta-band__inner", "#work-heading"]) {
+    for (const sel of [".service", ".work-card", ".consult-band__inner", "#work-heading"]) {
       const opacity = await page.locator(sel).first().evaluate((el) => getComputedStyle(el).opacity);
       expect(opacity, sel).toBe("1");
     }

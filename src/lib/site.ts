@@ -2,9 +2,9 @@
  * Site-wide content and contact details. Everything a non-developer is likely to
  * want to change lives in this one file.
  *
- * Contact details are written here and nowhere else: the header menu, the call-to-action
- * band, the enquiry page and form, the service pages and the details given to search
- * engines (layout.tsx) all read them from `site`.
+ * Contact details are written here and nowhere else: the header, the menus, the footer,
+ * the consultation band, the phone action bar, the enquiry page and form, the service
+ * pages and the details given to search engines (layout.tsx) all read them from `site`.
  */
 
 /** The studio's number in international format; the link and search engines use this. */
@@ -87,8 +87,7 @@ export type NavItem = { label: string; href: string };
 
 /**
  * The header: "Services" (a menu of every offered service), then these links; the phone
- * number and the consultation button sit on the right. The phone menu and the footer
- * use the same lists.
+ * number and the consultation button sit on the right. The phone menu uses the same list.
  */
 export const navLinks: NavItem[] = [
   { label: "Work", href: "/work" },

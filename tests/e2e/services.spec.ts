@@ -48,7 +48,7 @@ test.describe("service pages", () => {
       expect(tiles).toBeLessThanOrEqual(4);
       const faqs = page.locator(".faq__item");
       expect(await faqs.count()).toBeGreaterThanOrEqual(4);
-      await expect(page.locator(".cta-band .button")).toHaveAttribute("href", `/enquire?type=${want.type}`);
+      await expect(page.locator(".consult-band .button--solid")).toHaveAttribute("href", `/enquire?type=${want.type}`);
       await expect(page.getByRole("link", { name: "Begin your project" })).toHaveAttribute(
         "href",
         `/enquire?type=${want.type}`,

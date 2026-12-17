@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Fragment } from "react";
 
-import { CtaBand } from "@/components/CtaBand";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ConsultationBand } from "@/components/ConsultationBand";
+import { Emphasis } from "@/components/Emphasis";
 import { JsonLd } from "@/components/JsonLd";
 import { WorkGrid, type WorkTile } from "@/components/WorkGrid";
 import { getProject, relatedProjects, type ProjectImage } from "@/lib/projects";
@@ -13,10 +14,6 @@ import { getService, offeredServices, type Service, type ServiceKey } from "@/li
 import { site, siteUrl } from "@/lib/site";
 
 /** Renders "Words with an *emphasised* word." with the starred word in italic gold. */
-export function Emphasis({ text }: { text: string }) {
-  return text.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <em key={i}>{part}</em> : <Fragment key={i}>{part}</Fragment>));
-}
-
 /** The pictures each service page leads with and the work it shows. */
 function pageMedia(service: Service): { hero: ProjectImage[]; position?: string; tiles: WorkTile[] } {
   if (service.key === "3d-design") {
@@ -87,19 +84,14 @@ export function ServicePage({ service }: { service: Service }) {
           acceptedAnswer: { "@type": "Answer", text: faq.answer },
         })),
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl()}/` },
-          { "@type": "ListItem", position: 2, name: service.title, item: url },
-        ],
-      },
     ],
   };
 
   return (
     <>
       <JsonLd data={jsonLd} />
+      {/* TODO(phase 2.2): Home / Services / this service, once the services page exists. */}
+      <Breadcrumbs trail={[{ name: service.title, href: service.href }]} />
 
       <section className="page-intro wrap" aria-labelledby="service-heading">
         <span className="eyebrow">
@@ -218,7 +210,7 @@ export function ServicePage({ service }: { service: Service }) {
         </ul>
       </nav>
 
-      <CtaBand heading={service.cta.heading} action={service.cta.action} href={`/enquire?type=${service.key}`} />
+      <ConsultationBand heading={service.cta.heading} action={service.cta.action} href={`/enquire?type=${service.key}`} />
     </>
   );
 }

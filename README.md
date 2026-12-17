@@ -143,6 +143,9 @@ npm run build && npm start
   down and comes back on any scroll up. It stays put while a menu is open, while someone
   is typing in a form, and when a keyboard user tabs into it. Its height is reserved in
   the page, so nothing below it moves.
+- **Phone action bar.** Below 900px, Call and "Book a consultation" stay at the foot of
+  the screen. It needs no JavaScript; the stylesheet hides it on `/enquire`, while the menu
+  or lightbox is open, and while a text field has focus (so it never sits on the keyboard).
 - **Motion.** Nothing is animated in step with scrolling. With "reduce motion" switched
   on, the header and menus change at once, the portfolio filter changes at once, and
   the lightbox only fades.

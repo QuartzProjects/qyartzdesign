@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { CtaBand } from "@/components/CtaBand";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ConsultationBand } from "@/components/ConsultationBand";
 import { JsonLd } from "@/components/JsonLd";
 import { formatDate, getPost, getPosts, loadPostContent } from "@/lib/journal";
 import { pageMetadata } from "@/lib/metadata";
@@ -67,20 +68,18 @@ export default async function PostPage({ params }: Props) {
         inLanguage: "en-GB",
         isPartOf: { "@type": "Blog", "@id": `${base}/journal#blog`, name: `${site.name} Journal`, url: `${base}/journal` },
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${base}/` },
-          { "@type": "ListItem", position: 2, name: "Journal", item: `${base}/journal` },
-          { "@type": "ListItem", position: 3, name: post.title, item: url },
-        ],
-      },
     ],
   };
 
   return (
     <>
       <JsonLd data={jsonLd} />
+      <Breadcrumbs
+        trail={[
+          { name: "Journal", href: "/journal" },
+          { name: post.title, href: `/journal/${post.slug}` },
+        ]}
+      />
       <article className="post" aria-labelledby="post-heading">
         <header className="page-intro wrap">
           <span className="eyebrow">
@@ -145,7 +144,7 @@ export default async function PostPage({ params }: Props) {
         )}
       </article>
 
-      <CtaBand
+      <ConsultationBand
         heading="Have a project in mind?"
         action="Start a conversation"
         href={post.service ? `/enquire?type=${post.service}` : "/enquire"}

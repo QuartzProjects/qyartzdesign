@@ -1,5 +1,58 @@
 /* ----- Inner pages ------------------------------------------------------- */
 
+/* Breadcrumbs: Home / Section / This page, above the page heading. */
+.breadcrumbs {
+  padding-top: var(--s-3);
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  font-size: var(--t-meta);
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.breadcrumbs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.breadcrumbs li + li::before {
+  content: "/";
+  color: var(--gold-deep);
+}
+
+/* Short words like "Home" get a little invisible width either side, to make a 44px target. */
+.breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 6px;
+  margin-inline: -6px;
+  color: var(--ink-soft);
+  transition: color 0.25s var(--ease);
+}
+
+.breadcrumbs a:hover {
+  color: var(--gold);
+}
+
+.breadcrumbs [aria-current="page"] {
+  color: var(--ink-muted);
+}
+
+/* With a trail above it, the page intro needs less room at the top. */
+.breadcrumbs + .page-intro,
+.breadcrumbs + * .page-intro {
+  padding-top: 16px;
+}
+
 .page-intro {
   padding-top: 28px;
   text-align: center;
@@ -46,6 +99,11 @@
 @media (min-width: 900px) {
   .page-intro {
     padding-top: 53px;
+  }
+
+  .breadcrumbs + .page-intro,
+  .breadcrumbs + * .page-intro {
+    padding-top: 28px;
   }
 }
 

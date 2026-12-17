@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { CtaBand } from "@/components/CtaBand";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ConsultationBand } from "@/components/ConsultationBand";
 import { formatDate, getPosts } from "@/lib/journal";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
@@ -20,6 +21,7 @@ export default async function JournalPage() {
 
   return (
     <>
+      <Breadcrumbs trail={[{ name: "Journal", href: "/journal" }]} />
       <section className="page-intro wrap" aria-labelledby="journal-heading">
         <span className="eyebrow">Journal</span>
         <h1 id="journal-heading" className="page-title">
@@ -74,7 +76,7 @@ export default async function JournalPage() {
         </ol>
       </section>
 
-      <CtaBand />
+      <ConsultationBand />
     </>
   );
 }

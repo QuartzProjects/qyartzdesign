@@ -99,7 +99,9 @@ test.describe("mobile menu @mobile", () => {
     for (const loc of [
       page.getByRole("button", { name: "Menu" }),
       page.getByRole("link", { name: "Begin your project" }),
-      page.getByRole("link", { name: "Request a consultation" }),
+      page.locator(".consult-band").getByRole("link", { name: /Book a consultation/ }),
+      page.locator(".action-bar").getByRole("link", { name: /Call/ }),
+      page.locator(".action-bar").getByRole("link", { name: "Book a consultation" }),
     ]) {
       const box = await loc.boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
