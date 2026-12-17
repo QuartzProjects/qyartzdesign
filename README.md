@@ -16,7 +16,7 @@ Marketing site for **Quartz Projects** (designbyquartz.com), built from the
 | `/work` | Portfolio, filterable by service (`?filter=3d-design` etc.) |
 | `/work/[slug]` | One page per project. Clicking a project tile opens it in a pop-up gallery instead; these pages are what shared links, search engines and visitors without JavaScript get |
 | `/studio` | About the studio and how it works |
-| `/journal`, `/journal/[slug]` | Journal posts, written in MDX (see below) |
+| `/journal`, `/journal/[slug]` | Journal posts, written in MDX (see below). Hidden until a post is published |
 | `/enquire` | Enquiry form (`?type=interior-design` etc. preselects a project type) |
 
 ## Editing content
@@ -34,6 +34,13 @@ The design showed the email as `[NEW EMAIL]@designbyquartz.com`; it is set to
 supplied are marked `TODO(client)`: `git grep "TODO(client)"` lists them.
 
 ## Journal
+
+The Journal is switched off until there is something real to read: while no post is
+published, `/journal` is a 404 and nothing links to it (header, footer, sitemap). Publishing
+the first post (`draft: false`) adds a Journal link to the footer and the sitemap automatically.
+
+The three placeholder articles written at launch are kept in `content/journal/_drafts/`,
+which is never built. Move a file up into `content/journal/` to work on it.
 
 Each post is one file in **`content/journal/`**; the file name becomes the address
 (`my-post.mdx` → `/journal/my-post`). Posts are Markdown with a short header:
@@ -143,5 +150,7 @@ npm run test:e2e                     # Playwright: layout, navigation, menu, por
                                      # journal, form, API, a11y, tap targets, SEO, motion
                                      # (as a preview build)
 npm run test:e2e:production          # rebuilds as the live site and checks indexing, robots and drafts
+npm run test:e2e:journal             # rebuilds with the _drafts posts (as drafts) and tests the
+                                     # article template; run `npm run build` again afterwards
 node scripts/load-test.mjs http://localhost:3000 20 50   # 20s at 50 concurrent users
 ```

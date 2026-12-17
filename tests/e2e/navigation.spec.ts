@@ -50,11 +50,6 @@ test.describe("links and navigation", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("before");
     await expect(nav.getByRole("link", { name: "Studio" })).toHaveAttribute("aria-current", "page");
 
-    await nav.getByRole("link", { name: "Journal" }).click();
-    await expect(page).toHaveURL(/\/journal$/);
-    await expect(nav.getByRole("link", { name: "Journal" })).toHaveAttribute("aria-current", "page");
-    await expect(nav.getByRole("link", { name: "Studio" })).not.toHaveAttribute("aria-current", "page");
-
     await nav.getByRole("link", { name: "Enquire" }).first().click();
     await expect(page).toHaveURL(/\/enquire$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Begin your project");
@@ -63,6 +58,7 @@ test.describe("links and navigation", () => {
     await expect(page).toHaveURL(/\/work$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("imagined");
     await expect(nav.getByRole("link", { name: "Work" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name: "Studio" })).not.toHaveAttribute("aria-current", "page");
 
     // "Services" opens a menu of the three service pages.
     await nav.getByText("Services", { exact: true }).click();
@@ -118,8 +114,8 @@ test.describe("links and navigation", () => {
     await page.goto("/");
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Studio" }).click();
     await page.waitForURL(/studio/);
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Journal" }).click();
-    await page.waitForURL(/journal/);
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Work" }).click();
+    await page.waitForURL(/work/);
     await page.goBack();
     await expect(page).toHaveURL(/\/studio$/);
     await page.goBack();
@@ -146,7 +142,7 @@ test.describe("links and navigation", () => {
     await expect(skip).toBeInViewport();
 
     const order: string[] = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 5; i++) {
       await page.keyboard.press("Tab");
       order.push(await page.evaluate(() => (document.activeElement as HTMLElement).innerText || document.activeElement!.getAttribute("aria-label") || ""));
     }
@@ -155,7 +151,6 @@ test.describe("links and navigation", () => {
       "work",
       "studio",
       "quartz projects, home",
-      "journal",
       "enquire",
     ]);
 

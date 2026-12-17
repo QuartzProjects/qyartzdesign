@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { draftRoutes, journalPosts, productionMode, routes, SITE } from "./helpers";
+import { draftRoutes, journalMode, journalPosts, productionMode, routes, SITE } from "./helpers";
 
 /** Every robots meta tag on the page, joined (a 404 can carry Next's own as well as ours). */
 function robotsMeta(page: Page) {
@@ -193,14 +193,14 @@ test.describe("SEO, sharing and headers", () => {
     expect(file.headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
   });
 
-  test("drafts are published only where they can be reviewed", async ({ page, request }) => {
-    await page.goto("/journal");
-    if (productionMode) {
-      await expect(page.locator(".post-card")).toHaveCount(0);
-      await expect(page.getByRole("heading", { name: "The first entries are on their way." })).toBeVisible();
-      for (const path of journalPosts) expect((await request.get(path)).status(), path).toBe(404);
-    } else {
+  test("placeholder posts are never built, and the Journal waits for a published post", async ({ page, request }) => {
+    if (journalMode) {
+      // Only the template test build includes them, as drafts.
+      await page.goto("/journal");
       await expect(page.locator(".post-card")).toHaveCount(journalPosts.length);
+      return;
     }
+    expect((await request.get("/journal")).status()).toBe(404);
+    for (const path of journalPosts) expect((await request.get(path)).status(), path).toBe(404);
   });
 });

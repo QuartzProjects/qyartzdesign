@@ -24,10 +24,18 @@ import { isProductionDeployment } from "./site";
  *   ---
  *
  * The build fails with the file name if a post is missing something.
+ *
+ * The Journal stays out of the navigation, footer and sitemap, and /journal is a 404, until
+ * at least one post is published (draft: false). Posts in content/journal/_drafts are never
+ * built: they are the placeholder articles, kept for reference. `npm run test:e2e:journal`
+ * builds with JOURNAL_INCLUDE_DRAFTS_FOLDER=1 so the article template can still be tested
+ * against them (as drafts, and never on the live site).
  */
 
 export type Post = {
   slug: string;
+  /** Path of the MDX file under content/journal, without ".mdx". */
+  file: string;
   title: string;
   date: string;
   updated?: string;
@@ -42,6 +50,7 @@ export type Post = {
 };
 
 const DIR = path.join(process.cwd(), "content", "journal");
+const DRAFTS_FOLDER = "_drafts";
 const WORDS_PER_MINUTE = 225;
 
 type Frontmatter = Record<string, string | boolean>;
@@ -85,7 +94,7 @@ function isoDate(file: string, key: string, value: string): string {
 }
 
 async function readPost(file: string): Promise<Post> {
-  const slug = file.replace(/\.mdx$/, "");
+  const slug = path.basename(file).replace(/\.mdx$/, "");
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
     throw new Error(`${file}: use lower-case letters, numbers and hyphens in post file names`);
   }
@@ -110,6 +119,7 @@ async function readPost(file: string): Promise<Post> {
   const words = countWords(body);
   return {
     slug,
+    file: file.replace(/\.mdx$/, ""),
     title: required(file, data, "title"),
     date: isoDate(file, "date", required(file, data, "date")),
     updated: typeof data.updated === "string" ? isoDate(file, "updated", data.updated) : undefined,
@@ -118,21 +128,30 @@ async function readPost(file: string): Promise<Post> {
     coverAlt: required(file, data, "coverAlt"),
     coverPosition: typeof data.coverPosition === "string" ? data.coverPosition : "50% 50%",
     service: service as ServiceKey | undefined,
-    draft: data.draft === true,
+    // Anything still in the _drafts folder is a draft, whatever its frontmatter says.
+    draft: data.draft === true || file.startsWith(`${DRAFTS_FOLDER}/`),
     words,
     readingMinutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
   };
+}
+
+/** The _drafts folder is read only for testing the article template, and never on the live site. */
+function includeDraftsFolder(): boolean {
+  return process.env.JOURNAL_INCLUDE_DRAFTS_FOLDER === "1" && !isProductionDeployment();
+}
+
+function postFiles(): string[] {
+  const files = readdirSync(DIR).filter((f) => f.endsWith(".mdx"));
+  if (!includeDraftsFolder()) return files;
+  const drafts = readdirSync(path.join(DIR, DRAFTS_FOLDER)).filter((f) => f.endsWith(".mdx"));
+  return [...files, ...drafts.map((f) => `${DRAFTS_FOLDER}/${f}`)];
 }
 
 let all: Promise<Post[]> | undefined;
 
 /** Every post, drafts included, newest first. */
 function allPosts(): Promise<Post[]> {
-  all ??= Promise.all(
-    readdirSync(DIR)
-      .filter((f) => f.endsWith(".mdx"))
-      .map(readPost),
-  ).then((posts) => posts.toSorted((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title)));
+  all ??= Promise.all(postFiles().map(readPost)).then((posts) => posts.toSorted((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title)));
   return all;
 }
 
@@ -147,12 +166,17 @@ export async function getPosts(): Promise<Post[]> {
   return showDrafts() ? posts : posts.filter((p) => !p.draft);
 }
 
+/** Posts approved for the live site. The Journal is linked from the site only once there is one. */
+export async function getPublishedPosts(): Promise<Post[]> {
+  return (await allPosts()).filter((p) => !p.draft);
+}
+
 export async function getPost(slug: string): Promise<Post | undefined> {
   return (await getPosts()).find((p) => p.slug === slug);
 }
 
-export async function loadPostContent(slug: string): Promise<MDXContent> {
-  return ((await import(`../../content/journal/${slug}.mdx`)) as { default: MDXContent }).default;
+export async function loadPostContent(post: Post): Promise<MDXContent> {
+  return ((await import(`../../content/journal/${post.file}.mdx`)) as { default: MDXContent }).default;
 }
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

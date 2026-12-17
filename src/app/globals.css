@@ -1719,37 +1719,6 @@ html.menu-open body {
 
 /* Journal */
 
-.journal-empty {
-  max-width: 720px;
-  margin: 71px auto 0;
-  padding: 56px 32px 60px;
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-  text-align: center;
-}
-
-.journal-empty h2 {
-  font-size: clamp(30px, 3vw, 40px);
-}
-
-.journal-empty p {
-  margin-top: 14px;
-  font-weight: 300;
-}
-
-.journal-empty .button {
-  width: 100%;
-  max-width: 360px;
-  margin-top: 32px;
-}
-
-@media (min-width: 600px) {
-  .journal-empty .button {
-    width: auto;
-    max-width: none;
-  }
-}
-
 .journal {
   margin-top: 52px;
 }
