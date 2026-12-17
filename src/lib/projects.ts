@@ -14,18 +14,37 @@ import type { ServiceKey } from "./services";
 
 export type ProjectImage = { src: StaticImageData; alt: string };
 
+/** A finished, photographed project, or a design shown in photoreal 3D. */
+export type ProjectStatus = "completed" | "visualisation";
+export type Sector = "Residential" | "Retail" | "Hospitality" | "Workplace";
+
+export const statusLabels: Record<ProjectStatus, string> = {
+  completed: "Completed",
+  visualisation: "3D visualisation",
+};
+
 export type Project = {
   slug: string;
   title: string;
-  /** Shown on tiles and in the lightbox, e.g. "Retail" or "3D visualisation". */
-  label: string;
-  sector: string;
-  /** The services this project illustrates; drives the portfolio filter and service pages. */
+  status: ProjectStatus;
+  sector: Sector;
+  /** Shown only when set. Leave out anything the client hasn't agreed to publish. */
+  location?: string;
+  year?: string;
+  /** The services this project illustrates; drives the service pages' related work. */
   services: ServiceKey[];
   /** The first image is the cover. */
   gallery: ProjectImage[];
   summary: string;
   scope: string[];
+  /** Case-study narrative: each block is shown only when written. */
+  brief?: string;
+  approach?: string;
+  outcome?: string;
+  /** Shown in "Selected work" on the home page, in the order of this list. */
+  featured?: boolean;
+  /** A wide (two-column, 16:10) tile in the portfolio grid. */
+  wide?: boolean;
 };
 
 /*
@@ -33,13 +52,17 @@ export type Project = {
  * titles, descriptions and scope against the real jobs before launch.
  * TODO(client): confirm the hostel renders may be shown, and whether the
  * client can be named.
+ * TODO(client): confirm the four photographed projects are the studio's own completed work,
+ * and add what can be published of each: location, year, the brief, the approach and the
+ * outcome (each appears on the case study once written), plus more photographs.
  */
 export const projects: Project[] = [
   {
     slug: "boutique-fit-out",
     title: "Boutique Fit-Out",
-    label: "Retail",
+    status: "completed",
     sector: "Retail",
+    featured: true,
     services: ["retail-commercial"],
     gallery: [
       {
@@ -54,8 +77,9 @@ export const projects: Project[] = [
   {
     slug: "tech-accessories-store",
     title: "Tech Accessories Store",
-    label: "Retail",
+    status: "completed",
     sector: "Retail",
+    featured: true,
     services: ["retail-commercial"],
     gallery: [
       {
@@ -70,8 +94,9 @@ export const projects: Project[] = [
   {
     slug: "period-office",
     title: "Period Office",
-    label: "Commercial",
-    sector: "Commercial",
+    status: "completed",
+    sector: "Workplace",
+    featured: true,
     services: ["retail-commercial", "interior-design"],
     gallery: [
       {
@@ -86,8 +111,10 @@ export const projects: Project[] = [
   {
     slug: "residential-refurbishment",
     title: "Residential Refurbishment",
-    label: "Residential",
+    status: "completed",
     sector: "Residential",
+    featured: true,
+    wide: true,
     services: ["interior-design"],
     gallery: [
       {
@@ -102,7 +129,7 @@ export const projects: Project[] = [
   {
     slug: "hostel-coffee-bar",
     title: "Hostel Coffee Bar",
-    label: "3D visualisation",
+    status: "visualisation",
     sector: "Hospitality",
     services: ["3d-design", "retail-commercial"],
     gallery: [
@@ -126,7 +153,7 @@ export const projects: Project[] = [
   {
     slug: "hostel-corridor-bar",
     title: "Hostel Corridor Bar",
-    label: "3D visualisation",
+    status: "visualisation",
     sector: "Hospitality",
     services: ["3d-design", "interior-design"],
     gallery: [
@@ -155,4 +182,19 @@ export function cover(project: Project): ProjectImage {
 
 export function projectsFor(service: ServiceKey): Project[] {
   return projects.filter((p) => p.services.includes(service));
+}
+
+/** The projects for a service's "Related work": its chosen ones, or those tagged with it. */
+export function relatedProjects(service: { key: ServiceKey; relatedProjects?: string[] }, limit = 3): Project[] {
+  const chosen = service.relatedProjects?.map((slug) => getProject(slug)).filter((p): p is Project => !!p);
+  return (chosen?.length ? chosen : projectsFor(service.key)).slice(0, limit);
+}
+
+export function featuredProjects(): Project[] {
+  return projects.filter((p) => p.featured);
+}
+
+/** "Retail · Completed", or "Hospitality · 3D visualisation". */
+export function projectMeta(project: Project): string {
+  return `${project.sector} · ${statusLabels[project.status]}`;
 }

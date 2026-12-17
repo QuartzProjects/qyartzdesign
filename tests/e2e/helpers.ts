@@ -1,6 +1,13 @@
 import type { Page } from "@playwright/test";
 
-export const servicePaths = ["/interior-design", "/retail-commercial", "/3d-design"];
+export const servicePaths = [
+  "/interior-design",
+  "/retail-commercial",
+  "/3d-design",
+  "/ffe-specification",
+  "/residential-build",
+  "/commercial-fit-out",
+];
 
 /**
  * The suite normally runs against a local build, which behaves like a preview: drafts

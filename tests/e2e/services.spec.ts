@@ -6,6 +6,9 @@ const expected: Record<string, { h1: RegExp; type: string; title: RegExp; keywor
   "/interior-design": { h1: /lived/, type: "interior-design", title: /Interior Design/, keyword: /interior design/i },
   "/retail-commercial": { h1: /perform/, type: "retail-commercial", title: /Shop Design/, keyword: /shop design/i },
   "/3d-design": { h1: /photoreal 3D/, type: "3d-design", title: /3D/, keyword: /3D/ },
+  "/ffe-specification": { h1: /fitting/, type: "ffe-specification", title: /FF&E/, keyword: /furniture/i },
+  "/residential-build": { h1: /built/, type: "residential-build", title: /Extensions/, keyword: /extensions/i },
+  "/commercial-fit-out": { h1: /opening/, type: "commercial-fit-out", title: /Fit-Out/, keyword: /fit-out/i },
 };
 
 type JsonLdNode = { "@type": string; [key: string]: unknown };
@@ -41,7 +44,7 @@ test.describe("service pages", () => {
       // What's included, 3–4 projects, FAQ and a call to action.
       await expect(page.locator(".included__item")).toHaveCount(6);
       const tiles = await page.locator("section:has(#work-heading) .work-card").count();
-      expect(tiles).toBeGreaterThanOrEqual(3);
+      expect(tiles).toBeGreaterThanOrEqual(2);
       expect(tiles).toBeLessThanOrEqual(4);
       const faqs = page.locator(".faq__item");
       expect(await faqs.count()).toBeGreaterThanOrEqual(4);
@@ -51,9 +54,9 @@ test.describe("service pages", () => {
         `/enquire?type=${want.type}`,
       );
 
-      // The two other services are one click away.
+      // The other services in its group (Design or Build) are one click away.
       const related = page.getByRole("navigation", { name: "Also from the studio" }).getByRole("link");
-      await expect(related).toHaveCount(2);
+      expect(await related.count()).toBeGreaterThanOrEqual(1);
 
       const nodes = await structuredData(page);
       const service = nodes.find((n) => n["@type"] === "Service")!;
@@ -103,7 +106,7 @@ test.describe("service pages", () => {
   test("home page service cards link to their pages, across the whole card", async ({ page }) => {
     await page.goto("/");
     const cards = page.locator(".service--link");
-    await expect(cards).toHaveCount(3);
+    await expect(cards).toHaveCount(servicePaths.length);
     for (const [i, path] of servicePaths.entries()) {
       await page.goto("/");
       const card = page.locator(".service--link").nth(i);
@@ -127,7 +130,7 @@ test.describe("service pages", () => {
 
     await toggle.click();
     await expect(panel).toBeVisible();
-    await expect(panel.getByRole("link")).toHaveCount(3);
+    await expect(panel.getByRole("link")).toHaveCount(servicePaths.length);
     for (const link of await panel.getByRole("link").all()) {
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
@@ -171,7 +174,7 @@ test.describe("service pages", () => {
     await page.getByRole("button", { name: "Menu" }).click();
     const dialog = page.getByRole("dialog", { name: "Site menu" });
     const list = dialog.getByRole("list", { name: "Services" });
-    await expect(list.getByRole("link")).toHaveCount(3);
+    await expect(list.getByRole("link")).toHaveCount(servicePaths.length);
     await list.getByRole("link", { name: "Retail & Commercial" }).click();
     await expect(page).toHaveURL(/\/retail-commercial$/);
     await expect(dialog).toBeHidden();

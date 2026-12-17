@@ -15,7 +15,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 
-import { getProject, type ProjectImage } from "@/lib/projects";
+import { getProject, statusLabels, type ProjectImage } from "@/lib/projects";
 import { site } from "@/lib/site";
 
 /*
@@ -552,7 +552,7 @@ export function Lightbox({ services }: { services: LightboxService[] }) {
     const prevProject = total > 1 ? getProject(view.sequence[(position - 1 + total) % total]!) : undefined;
     const nextProject = total > 1 ? getProject(view.sequence[(position + 1) % total]!) : undefined;
     const projectServices = services.filter((s) => (project.services as string[]).includes(s.key));
-    const eyebrow = project.label === project.sector ? [project.label] : [project.label, project.sector];
+    const eyebrow = [project.sector, statusLabels[project.status]];
 
     content = (
       <div className="lightbox__frame">

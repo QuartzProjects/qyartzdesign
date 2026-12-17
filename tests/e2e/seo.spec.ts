@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { draftRoutes, journalMode, journalPosts, productionMode, routes, SITE } from "./helpers";
+import { draftRoutes, journalMode, journalPosts, productionMode, routes, servicePaths, SITE } from "./helpers";
 
 /** Every robots meta tag on the page, joined (a 404 can carry Next's own as well as ours). */
 function robotsMeta(page: Page) {
@@ -64,11 +64,9 @@ test.describe("SEO, sharing and headers", () => {
     const logo = await request.get(new URL(business.logo.url).pathname);
     expect(logo.status()).toBe(200);
     expect(logo.headers()["content-type"]).toMatch(/image/);
-    expect(business.makesOffer.map((o: { itemOffered: { url: string } }) => o.itemOffered.url)).toEqual([
-      `${SITE}/interior-design`,
-      `${SITE}/retail-commercial`,
-      `${SITE}/3d-design`,
-    ]);
+    expect(business.makesOffer.map((o: { itemOffered: { url: string } }) => o.itemOffered.url)).toEqual(
+      servicePaths.map((path) => `${SITE}${path}`),
+    );
     // sameAs is only present once the client has supplied profile links.
     if (business.sameAs) for (const url of business.sameAs) expect(url).toMatch(/^https:\/\//);
   });

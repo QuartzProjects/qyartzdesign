@@ -10,6 +10,14 @@
 /** The studio's number in international format; the link and search engines use this. */
 const phone = "+44 20 8036 1217";
 
+/**
+ * The studio's public profiles, in the order the footer lists them.
+ * TODO(client): add the profiles (Instagram, LinkedIn, Houzz, Google Business Profile…) as
+ * full URLs. The footer lists them and search engines use them to connect the profiles to
+ * this website (`sameAs`).
+ */
+const socials: { label: string; href: string }[] = [];
+
 export const site = {
   name: "Quartz Projects",
   domain: "designbyquartz.com",
@@ -22,6 +30,12 @@ export const site = {
   // chosen. Change it here and it updates everywhere, including the enquiry form.
   email: "hello@designbyquartz.com",
   area: "London & the South East",
+  /** Where the studio works, on one line (the hero caption and the footer). */
+  reach: "London · The South East · Across the UK",
+  /** How soon the studio replies to an enquiry. TODO(client): confirm. */
+  replyPromise: "within one working day",
+  /** The line in the footer. TODO(client): confirm the wording of the Quartz London relationship. */
+  relationship: "A Quartz London company",
   /** The studio's address, as search engines show it. Empty fields are left out. */
   address: {
     // TODO(client): add the street address and postcode (the registered address on quartzlondon.com).
@@ -30,9 +44,8 @@ export const site = {
     addressLocality: "London",
     addressCountry: "GB",
   },
-  // TODO(client): add the studio's public profiles (Instagram, LinkedIn, Houzz, Google Business
-  // Profile…) as full URLs. Search engines use them to connect the profiles to this website.
-  sameAs: [] as string[],
+  socials,
+  sameAs: socials.map((s) => s.href),
 } as const;
 
 /** The studio's postal address on one line, or null until the street address is filled in. */

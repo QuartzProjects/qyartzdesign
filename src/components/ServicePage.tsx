@@ -1,12 +1,15 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Fragment } from "react";
 
 import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { WorkGrid, type WorkTile } from "@/components/WorkGrid";
-import { getProject, projectsFor, type ProjectImage } from "@/lib/projects";
-import { services, type Service } from "@/lib/services";
+import { getProject, relatedProjects, type ProjectImage } from "@/lib/projects";
+import { pageMetadata } from "@/lib/metadata";
+import { getService, offeredServices, type Service, type ServiceKey } from "@/lib/services";
 import { site, siteUrl } from "@/lib/site";
 
 /** Renders "Words with an *emphasised* word." with the starred word in italic gold. */
@@ -27,16 +30,29 @@ function pageMedia(service: Service): { hero: ProjectImage[]; position?: string;
       })),
     };
   }
-  const work = projectsFor(service.key);
-  if (service.key === "interior-design") {
-    return { hero: [getProject("residential-refurbishment")!.gallery[0]!], position: "50% 60%", tiles: work.map((p) => ({ project: p })) };
-  }
-  return { hero: [getProject("boutique-fit-out")!.gallery[0]!], position: "50% 55%", tiles: work.map((p) => ({ project: p })) };
+  return {
+    hero: [{ src: service.image.src, alt: service.image.alt }],
+    position: service.image.position,
+    tiles: relatedProjects(service).map((p) => ({ project: p })),
+  };
+}
+
+/** Each service page's own title, description and social card. */
+export function serviceMetadata(key: ServiceKey): Metadata {
+  const service = getService(key)!;
+  return pageMetadata({ title: service.seo.title, description: service.seo.description, path: service.href });
+}
+
+/** The page for one service, or a 404 while the service is switched off (see services.ts). */
+export function ServicePageFor({ serviceKey }: { serviceKey: ServiceKey }) {
+  const service = getService(serviceKey);
+  if (!service?.offered) notFound();
+  return <ServicePage service={service} />;
 }
 
 export function ServicePage({ service }: { service: Service }) {
   const { hero, position, tiles } = pageMedia(service);
-  const others = services.filter((s) => s.key !== service.key);
+  const others = offeredServices().filter((s) => s.key !== service.key && s.group === service.group);
   const url = `${siteUrl()}${service.href}`;
 
   const jsonLd = {

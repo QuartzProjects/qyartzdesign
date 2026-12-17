@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Lightbox } from "@/components/Lightbox";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { services } from "@/lib/services";
+import { offeredServices, services } from "@/lib/services";
 import { isProductionDeployment, site, siteUrl } from "@/lib/site";
 
 import "./globals.css";
@@ -79,8 +79,8 @@ const businessJsonLd = {
     { "@type": "City", name: "London" },
     { "@type": "AdministrativeArea", name: "South East England" },
   ],
-  knowsAbout: ["Interior design", "Retail design", "Commercial interior design", "3D visualisation"],
-  makesOffer: services.map((s) => ({
+  knowsAbout: offeredServices().map((s) => s.seo.serviceType),
+  makesOffer: offeredServices().map((s) => ({
     "@type": "Offer",
     itemOffered: { "@type": "Service", "@id": `${base}${s.href}#service`, name: s.title, url: `${base}${s.href}` },
   })),
