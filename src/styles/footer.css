@@ -91,6 +91,26 @@
   color: var(--gold);
 }
 
+.site-footer__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-5);
+}
+
+/* Privacy and Accessibility; short words get a little invisible width for a 44px target. */
+.site-footer__legal {
+  display: flex;
+  gap: var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__legal a {
+  padding-inline: 6px;
+  margin-inline: -6px;
+}
+
 @media (min-width: 600px) {
   .site-footer__inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -118,6 +138,7 @@
 
   .site-footer__base {
     justify-content: space-between;
+    align-items: center;
   }
 }
 

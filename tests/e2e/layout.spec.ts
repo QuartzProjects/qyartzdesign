@@ -13,24 +13,39 @@ test.describe("layout holds at every size", () => {
         expect(res?.status(), route).toBe(200);
         await page.evaluate(() => document.fonts.ready);
         await scrollThrough(page);
-        await page.waitForLoadState("networkidle");
+        // networkidle was already reached on arrival, so waiting for it again returns at once;
+        // wait instead for the pictures the scroll set loading (a cold optimiser takes ~1s each).
+        await page.waitForFunction(
+          () =>
+            Array.from(document.images)
+              .filter((img) => !img.closest("[hidden], details:not([open]) > :not(summary)"))
+              .every((img) => img.complete),
+          null,
+          { timeout: 20_000 },
+        );
 
         // No sideways scrolling, ever.
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        // Measured against the viewport: on a phone, `innerWidth` grows to fit whatever overflows.
+        const viewport = page.viewportSize()!.width;
+        const overflow = await page.evaluate((vw) => document.documentElement.scrollWidth - vw, viewport);
         expect(overflow, `${route} horizontal overflow`).toBeLessThanOrEqual(0);
 
         // Nothing pokes out of the viewport (text, images, buttons).
-        const offenders = await page.evaluate(() => {
-          const vw = document.documentElement.clientWidth;
+        const offenders = await page.evaluate((viewportWidth) => {
+          const vw = Math.min(document.documentElement.clientWidth, viewportWidth);
           return Array.from(document.querySelectorAll<HTMLElement>("main *, header *, footer *"))
             .filter((el) => {
               if (el.closest("[hidden], .honeypot, .skip-link, .visually-hidden")) return false;
+              // A sideways scroller (the portfolio's filter chips) clips what it holds.
+              for (let a = el.parentElement; a; a = a.parentElement) {
+                if (/auto|scroll/.test(getComputedStyle(a).overflowX)) return false;
+              }
               const r = el.getBoundingClientRect();
               return r.width > 0 && (r.right > vw + 1 || r.left < -1);
             })
             .slice(0, 5)
             .map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
-        });
+        }, viewport);
         expect(offenders, `${route} elements outside viewport`).toEqual([]);
 
         // Exactly one h1, a header and a footer.
@@ -94,19 +109,28 @@ test.describe("layout holds at every size", () => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const hero = await page.locator(".hero__media").boundingBox();
-    // The wide frame is the window less 4vw a side (57.6px at 1440), up to 1376px.
+    // The wide frame is the window less 4vw a side (57.6px at 1440), up to 1376px; 1376:640.
     expect(Math.round(hero!.width)).toBe(1325);
-    expect(Math.round(hero!.height)).toBe(634);
-    const cards = page.locator(".work-card__link");
+    expect(Math.round(hero!.height)).toBe(616);
+    // The content column is 1280px at 1440: twelve columns with 24px gutters.
+    const tiles = page.locator(".editorial-grid .tile__frame");
+    await expect(tiles).toHaveCount(4);
+    const [a, b, c, d] = await Promise.all([0, 1, 2, 3].map(async (i) => (await tiles.nth(i).boundingBox())!));
+    expect([a, b, c, d].map((t) => Math.round(t.x))).toEqual([80, 841, 80, 623]);
+    expect([a, b, c, d].map((t) => Math.round(t.width))).toEqual([737, 519, 519, 737]);
+    // Landscape 4:3, portrait 4:5; the second drops a step, the fourth sits on the third's foot.
+    expect(Math.round(a.height)).toBe(552);
+    expect(Math.round(b.height)).toBe(649);
+    expect(Math.round(b.y - a.y)).toBe(64);
+    expect(Math.round(d.y + d.height)).toBe(Math.round(c.y + c.height));
+    const cards = page.locator(".service-card");
     await expect(cards).toHaveCount(4);
-    const first = await cards.first().boundingBox();
-    expect(Math.round(first!.x)).toBe(80);
-    expect(Math.round(first!.width)).toBe(308);
-    const services = await page.locator(".service").first().boundingBox();
-    expect(Math.round(services!.x)).toBe(80);
+    const card = (await cards.first().boundingBox())!;
+    expect(Math.round(card.x)).toBe(80);
+    expect(Math.round(card.width)).toBe(302);
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(bg).toBe("rgb(30, 25, 18)");
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    expect(Math.abs(height - 3606)).toBeLessThanOrEqual(6);
+    expect(Math.abs(height - 7543)).toBeLessThanOrEqual(6);
   });
 });

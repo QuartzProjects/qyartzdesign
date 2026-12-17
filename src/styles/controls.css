@@ -214,6 +214,32 @@
   cursor: pointer;
 }
 
+/* ----- Cards with one link ------------------------------------------------ */
+
+/*
+ * A card whose one link covers the whole card: the link's overlay takes every tap, and
+ * draws the focus ring around the card rather than the words.
+ */
+.card {
+  position: relative;
+}
+
+.stretched::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.stretched:focus-visible {
+  outline: none;
+}
+
+.stretched:focus-visible::after {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 4px;
+}
+
 /* ----- Tap targets ------------------------------------------------------- */
 
 /*

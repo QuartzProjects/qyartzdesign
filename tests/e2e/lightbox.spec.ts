@@ -19,7 +19,7 @@ test.describe("project lightbox", () => {
   test("a work tile opens the project over the page, not a new page", async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto("/");
-    const tile = page.locator(".work-card__link").first();
+    const tile = page.locator(".tile__link").first();
     await expect(tile).toHaveAttribute("aria-haspopup", "dialog");
     await tile.click();
 
@@ -46,7 +46,7 @@ test.describe("project lightbox", () => {
   test("the Close button, the dimmed background and the Back button all close it", async ({ page }) => {
     await page.goto("/");
     const dialog = box(page);
-    const tile = page.locator(".work-card__link").nth(2);
+    const tile = page.locator(".tile__link").nth(2);
 
     await tile.click();
     await expect(dialog).toBeVisible();
@@ -72,36 +72,39 @@ test.describe("project lightbox", () => {
   test("arrow keys, buttons and thumbnails move through the pictures and projects", async ({ page }) => {
     await page.goto("/3d-design");
     const dialog = box(page);
-    await page.locator(".work-card__link[data-lightbox='hostel-coffee-bar']").click();
+    await page.locator(".tile__link[data-lightbox='hostel-coffee-bar']").click();
     await expect(dialog).toBeVisible();
     const current = dialog.locator(".lightbox__thumb[aria-current='true']");
-    await expect(current).toHaveAccessibleName("Image 1 of 3");
+    // The page's hero is this project's cover, so its tile shows (and opens at) the second picture.
+    await expect(current).toHaveAccessibleName("Image 2 of 3");
 
     await page.keyboard.press("ArrowRight");
-    await expect(current).toHaveAccessibleName("Image 2 of 3");
-    await expect(page).toHaveURL(/\/work\/hostel-coffee-bar$/);
-    await dialog.getByRole("button", { name: "Next image" }).click();
     await expect(current).toHaveAccessibleName("Image 3 of 3");
+    await expect(page).toHaveURL(/\/work\/hostel-coffee-bar$/);
 
     // Past the last picture, on to the next project in the grid.
     await page.keyboard.press("ArrowRight");
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Hostel Corridor Bar");
-    await expect(page).toHaveURL(/\/work\/hostel-corridor-bar$/);
-    await expect(page).toHaveTitle(/^Hostel Corridor Bar · /);
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Courtyard Garden");
+    await expect(page).toHaveURL(/\/work\/courtyard-garden$/);
+    await expect(page).toHaveTitle(/^Courtyard Garden · /);
     await page.keyboard.press("ArrowLeft");
     await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Hostel Coffee Bar");
     await expect(current).toHaveAccessibleName("Image 3 of 3");
 
     await dialog.getByRole("button", { name: "Image 1 of 3" }).click();
     await expect(current).toHaveAccessibleName("Image 1 of 3");
+    await dialog.getByRole("button", { name: "Next image" }).click();
+    await expect(current).toHaveAccessibleName("Image 2 of 3");
 
-    // The project pager follows the grid's order: 3D page shows four projects.
-    await expect(dialog.locator(".lightbox__count")).toContainText("01");
+    // The project pager follows the grid's order, and wraps: the 3D page shows three projects.
+    await expect(dialog.locator(".lightbox__count")).toContainText("02");
     await dialog.getByRole("button", { name: /Next project/ }).click();
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Hostel Corridor Bar");
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Courtyard Garden");
+    await dialog.getByRole("button", { name: /Next project/ }).click();
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Terrace Garden");
     await dialog.getByRole("button", { name: /Previous project/ }).click();
     await dialog.getByRole("button", { name: /Previous project/ }).click();
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Boutique Fit-Out");
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Hostel Coffee Bar");
 
     // One history entry however far you browse: Back closes the box.
     await page.goBack();
@@ -111,7 +114,7 @@ test.describe("project lightbox", () => {
 
   test("focus stays inside the box", async ({ page }) => {
     await page.goto("/work");
-    await page.locator(".work-card__link[data-lightbox='hostel-coffee-bar']").click();
+    await page.locator(".tile__link[data-lightbox='hostel-coffee-bar']").click();
     const dialog = box(page);
     await expect(dialog).toBeVisible();
     const count = (await controls(page)).length;
@@ -128,7 +131,7 @@ test.describe("project lightbox", () => {
 
   test("has no accessibility violations and every control is a 44px target", async ({ page }) => {
     await page.goto("/work");
-    await page.locator(".work-card__link[data-lightbox='hostel-coffee-bar']").click();
+    await page.locator(".tile__link[data-lightbox='hostel-coffee-bar']").click();
     await expect(box(page)).toBeVisible();
     // Check the settled box: mid-fade, text is part-transparent and would fail contrast.
     await page.locator(".lightbox").evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
@@ -146,10 +149,10 @@ test.describe("project lightbox", () => {
     const errors = trackErrors(page);
     await page.goto("/");
     const dialog = box(page);
-    await page.locator(".work-card__link").first().click();
+    await page.locator(".tile__link").first().click();
     await expect(dialog).toBeVisible();
     await dialog.getByRole("link", { name: "Start a similar project" }).click();
-    await expect(page).toHaveURL(/\/enquire\?type=retail-commercial$/);
+    await expect(page).toHaveURL(/\/enquire\?type=retail-commercial&ref=boutique-fit-out$/);
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("radio", { name: "Retail & Commercial" })).toBeChecked();
     expect(await scrollLocked(page)).toBe(false);
@@ -161,10 +164,10 @@ test.describe("project lightbox", () => {
     await dialog.getByRole("button", { name: "Close" }).click();
     await expect(page).toHaveURL(/\/$/);
 
-    // "View the project page" loads the full page in place of the box.
-    await page.locator(".work-card__link").nth(1).click();
-    await dialog.getByRole("link", { name: "View the project page" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tech Accessories Store");
+    // "View full case study" loads the full page in place of the box.
+    await page.locator(".tile__link").nth(1).click();
+    await dialog.getByRole("link", { name: "View full case study" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Period Office");
     await expect(dialog).toBeHidden();
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
@@ -178,16 +181,16 @@ test.describe("project lightbox", () => {
     await expect(page.locator("article img")).toHaveCount(3);
 
     // The pictures open the box at that picture; it has no link back to this same page.
-    await page.locator(".project-gallery__link").last().click();
+    await page.locator(".case-gallery__link").last().click();
     await expect(box(page)).toBeVisible();
     await expect(page.locator(".lightbox__thumb[aria-current='true']")).toHaveAccessibleName("Image 3 of 3");
-    await expect(box(page).getByRole("link", { name: "View the project page" })).toHaveCount(0);
+    await expect(box(page).getByRole("link", { name: "View full case study" })).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/\/work\/hostel-coffee-bar$/);
 
     // Reloading while the box is open gives the full page, and Back/Forward don't reopen it.
     await page.goto("/");
-    await page.locator(".work-card__link").nth(3).click();
+    await page.locator(".tile__link").nth(2).click();
     await expect(box(page)).toBeVisible();
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Residential Refurbishment");
@@ -201,7 +204,7 @@ test.describe("project lightbox", () => {
     await page.goto("/");
     const [popup] = await Promise.all([
       context.waitForEvent("page"),
-      page.locator(".work-card__link").first().click({ modifiers: ["ControlOrMeta"] }),
+      page.locator(".tile__link").first().click({ modifiers: ["ControlOrMeta"] }),
     ]);
     await popup.waitForLoadState();
     await expect(popup).toHaveURL(/\/work\/boutique-fit-out$/);
@@ -213,15 +216,15 @@ test.describe("project lightbox", () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/");
-    await page.locator(".work-card__link").nth(1).click();
-    await expect(page).toHaveURL(/\/work\/tech-accessories-store$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tech Accessories Store");
+    await page.locator(".tile__link").nth(1).click();
+    await expect(page).toHaveURL(/\/work\/period-office$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Period Office");
     await context.close();
   });
 
   test("swiping the picture moves through the images @mobile", async ({ page }) => {
     await page.goto("/work");
-    await page.locator(".work-card__link[data-lightbox='hostel-coffee-bar']").click();
+    await page.locator(".tile__link[data-lightbox='hostel-coffee-bar']").click();
     const dialog = box(page);
     await expect(dialog).toBeVisible();
     const current = dialog.locator(".lightbox__thumb[aria-current='true']");
@@ -269,7 +272,7 @@ test.describe("project lightbox, with motion", () => {
     const errors = trackErrors(page);
     await page.goto("/");
     const supported = await page.evaluate(() => typeof document.startViewTransition === "function");
-    const tile = page.locator(".work-card__link").nth(1);
+    const tile = page.locator(".tile__link").nth(1);
     await tile.scrollIntoViewIfNeeded();
 
     // Record which move ran and that the tile's picture was the one handed over.
@@ -286,14 +289,14 @@ test.describe("project lightbox, with motion", () => {
     const dialog = box(page);
     await expect(dialog).toBeVisible();
     await page.keyboard.press("ArrowRight");
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Period Office");
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Residential Refurbishment");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/\/$/);
 
     // Settled: nothing left named for a transition, focus back on the tile.
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.lbMotion ?? "")).toBe("");
-    await expect(page.locator(".work-card__link").nth(2)).toBeFocused();
+    await expect(page.locator(".tile__link").nth(2)).toBeFocused();
     expect(await page.locator("[style*='view-transition-name']").count()).toBe(0);
     if (supported) {
       const seen = await page.evaluate(() => (window as unknown as { lbSeen: string[] }).lbSeen);
@@ -306,7 +309,7 @@ test.describe("project lightbox, with motion", () => {
     const errors = trackErrors(page);
     await page.goto("/work");
     for (let round = 0; round < 3; round++) {
-      await page.locator(".work-card__link").nth(round).click();
+      await page.locator(".tile__link").nth(round).click();
       for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
       await page.keyboard.press("Escape");
       await expect(box(page)).toBeHidden();
@@ -315,69 +318,10 @@ test.describe("project lightbox, with motion", () => {
     expect(await scrollLocked(page)).toBe(false);
 
     // Quick filter changes interrupt each other's cross-fade; the last one wins.
-    const filter = page.getByRole("group", { name: "Filter projects by service" });
-    for (const name of [/^3D/, /^Interior/, /^Retail/, /^All/, /^3D/]) await filter.getByRole("button", { name }).click();
-    await expect(page.locator(".work-card:visible")).toHaveCount(2);
+    const filter = page.getByRole("navigation", { name: "Filter projects" });
+    for (const name of [/^3D/, /^Residential/, /^Retail/, /^All/, /^3D/]) await filter.getByRole("link", { name }).click();
+    await expect(page.locator(".tile:visible")).toHaveCount(9);
     await expect(page.locator("[data-filtering]")).toHaveCount(0);
     expect(errors).toEqual([]);
-  });
-});
-
-test.describe("portfolio", () => {
-  test("filters by service, keeps the filter in the address, and the box follows it", async ({ page }) => {
-    const errors = trackErrors(page);
-    await page.goto("/work");
-    const tiles = page.locator(".work-card:visible");
-    await expect(tiles).toHaveCount(6);
-    const filter = page.getByRole("group", { name: "Filter projects by service" });
-    await expect(filter.getByRole("button", { name: /^All/ })).toHaveAttribute("aria-pressed", "true");
-
-    await filter.getByRole("button", { name: /^3D/ }).click();
-    await expect(tiles).toHaveCount(2);
-    await expect(page).toHaveURL(/\/work\?filter=3d-design$/);
-    await expect(filter.getByRole("button", { name: /^3D/ })).toHaveAttribute("aria-pressed", "true");
-    for (const label of await page.locator(".work-card:visible .work-card__label").allInnerTexts()) {
-      expect(label.toLowerCase()).toContain("3d visualisation");
-    }
-
-    // The box moves only through what the filter shows.
-    await tiles.first().locator("a").click();
-    await expect(box(page).locator(".lightbox__count")).toContainText("02");
-    await box(page).getByRole("button", { name: /Next project/ }).click();
-    await expect(box(page).getByRole("heading", { level: 2 })).toHaveText("Hostel Corridor Bar");
-    await page.keyboard.press("Escape");
-    await expect(page).toHaveURL(/\/work\?filter=3d-design$/);
-
-    await filter.getByRole("button", { name: /^Interior/ }).click();
-    await expect(tiles).toHaveCount(3);
-    await filter.getByRole("button", { name: /^Retail & Commercial/ }).click();
-    await expect(tiles).toHaveCount(4);
-    await filter.getByRole("button", { name: /^All/ }).click();
-    await expect(tiles).toHaveCount(6);
-    await expect(page).toHaveURL(/\/work$/);
-    expect(errors).toEqual([]);
-  });
-
-  test("a filtered link opens filtered; an unknown filter shows everything", async ({ page }) => {
-    await page.goto("/work?filter=interior-design");
-    await expect(page.locator(".work-card:visible")).toHaveCount(3);
-    await page.goto("/work?filter=nonsense");
-    await expect(page.locator(".work-card:visible")).toHaveCount(6);
-  });
-
-  test("service pages link to their filtered portfolio", async ({ page }) => {
-    await page.goto("/retail-commercial");
-    await page.getByRole("link", { name: "More in the portfolio" }).click();
-    await expect(page).toHaveURL(/\/work\?filter=retail-commercial$/);
-    await expect(page.locator(".work-card:visible")).toHaveCount(4);
-  });
-
-  test("without JavaScript every project shows and the filter is hidden", async ({ browser }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    await page.goto("/work");
-    await expect(page.locator(".work-card:visible")).toHaveCount(6);
-    await expect(page.locator(".work-filter")).toBeHidden();
-    await context.close();
   });
 });

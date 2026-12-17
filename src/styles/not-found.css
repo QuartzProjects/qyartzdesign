@@ -1,19 +1,50 @@
 /* ----- 404 --------------------------------------------------------------- */
 
 .not-found {
-  padding: 53px 0 140px;
+  padding: var(--s-8) 0 var(--section-pad);
   text-align: center;
 }
 
-.not-found .button {
-  width: 100%;
+.not-found .page-title {
+  max-width: 12em;
+  margin-inline: auto;
+}
+
+.not-found__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
   max-width: 360px;
-  margin-top: 40px;
+  margin: var(--s-7) auto 0;
+}
+
+.not-found__more {
+  max-width: 640px;
+  margin: var(--s-8) auto 0;
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line-faint);
+}
+
+.not-found__more ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 @media (min-width: 600px) {
-  .not-found .button {
-    width: auto;
+  .not-found__actions {
+    flex-direction: row;
+    justify-content: center;
     max-width: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .not-found {
+    padding-top: var(--s-9);
   }
 }

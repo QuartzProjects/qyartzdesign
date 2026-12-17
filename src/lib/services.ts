@@ -44,7 +44,8 @@ export type Service = {
   heading: string;
   lede: string;
   /** The page's picture, cropped to a portrait; `position` picks the part to keep. */
-  image: { src: StaticImageData; alt: string; position?: string };
+  /** `render` marks a 3D visualisation, which is tagged as one wherever it is shown. */
+  image: { src: StaticImageData; alt: string; position?: string; render?: boolean };
   /** "Who it's for": three kinds of client. */
   audience: { title: string; text: string }[];
   included: { title: string; text: string }[];
@@ -116,7 +117,7 @@ export const services: Service[] = [
         text: "Show homes and rentals finished to a clear specification that is simple to build from.",
       },
     ],
-    relatedProjects: ["residential-refurbishment", "period-office", "hostel-corridor-bar"],
+    relatedProjects: ["the-apartment", "residential-refurbishment", "the-main-suite"],
     included: [
       {
         title: "Space planning",
@@ -287,6 +288,7 @@ export const services: Service[] = [
       src: coffeeBarDoorway,
       alt: "A 3D render seen through a white moulded doorway: a coffee bar with a fluted walnut counter, brass stools, shelves of cups and two opal pendant lights.",
       position: "50% 50%",
+      render: true,
     },
     audience: [
       {
@@ -302,7 +304,7 @@ export const services: Service[] = [
         text: "Photoreal renders of your own designs, modelled from your drawings.",
       },
     ],
-    relatedProjects: ["hostel-coffee-bar", "hostel-corridor-bar"],
+    relatedProjects: ["terrace-garden", "hostel-coffee-bar", "courtyard-garden"],
     included: [
       {
         title: "Photoreal renders",
@@ -371,7 +373,7 @@ export const services: Service[] = [
     seo: {
       title: "FF&E Specification in London & the South East",
       description:
-        "Furniture, fixtures and equipment specified for homes, hospitality and workplaces in London and the South East: selection, schedules and bespoke pieces, seen in 3D first.",
+        "Furniture, fixtures and equipment for homes, hospitality and workplaces in London and the South East: selection, schedules and bespoke pieces, seen in 3D first.",
       serviceType: "FF&E specification",
     },
     heading: "Every chair, lamp and *fitting*, specified.",
@@ -380,6 +382,7 @@ export const services: Service[] = [
       src: coffeeBarStair,
       alt: "A 3D render of a coffee bar beside a staircase with lit treads, under three opal pendants, with a water refill station set into walnut panelling.",
       position: "50% 50%",
+      render: true,
     },
     audience: [
       {

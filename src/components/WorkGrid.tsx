@@ -1,9 +1,6 @@
-import Image from "next/image";
-import Link from "next/link";
-import type { CSSProperties } from "react";
-
-import { statusLabels, type Project, type ProjectImage } from "@/lib/projects";
-import type { ServiceKey } from "@/lib/services";
+import { ProjectTile } from "@/components/ProjectTile";
+import type { Project } from "@/lib/projects";
+import type { Box } from "@/lib/sizes";
 
 export type WorkTile = {
   project: Project;
@@ -11,100 +8,71 @@ export type WorkTile = {
   image?: number;
 };
 
-/** How wide a tile is at each breakpoint, as [media query, width, unit]. */
-const tileWidths = {
-  3: [["(min-width: 1360px)", 416, "px"], ["(min-width: 900px)", 30, "vw"], ["(min-width: 600px)", 31, "vw"], ["", 90, "vw"]],
-  4: [["(min-width: 1360px)", 308, "px"], ["(min-width: 900px)", 23, "vw"], ["(min-width: 600px)", 46, "vw"], ["", 90, "vw"]],
-} as const;
+/** A tile's box at each breakpoint: the content column split into 3 or 4, 2 on tablets, 1 on phones. */
+const boxes: Record<3 | 4, Box[]> = {
+  3: [
+    { query: "(min-width: 1440px)", width: 411, unit: "px", ratio: 4 / 5 },
+    { query: "(min-width: 900px)", width: 29, unit: "vw", ratio: 4 / 5 },
+    { query: "(min-width: 600px)", width: 44, unit: "vw", ratio: 4 / 5 },
+    { query: "", width: 90, unit: "vw", ratio: 4 / 5 },
+  ],
+  4: [
+    { query: "(min-width: 1440px)", width: 302, unit: "px", ratio: 4 / 5 },
+    { query: "(min-width: 900px)", width: 22, unit: "vw", ratio: 4 / 5 },
+    { query: "(min-width: 600px)", width: 44, unit: "vw", ratio: 4 / 5 },
+    { query: "", width: 90, unit: "vw", ratio: 4 / 5 },
+  ],
+};
+
+/** A wide tile: two of three columns at 16:10 from 900px, an ordinary tile below that. */
+const wideBoxes: Box[] = [
+  { query: "(min-width: 1440px)", width: 846, unit: "px", ratio: 16 / 10 },
+  { query: "(min-width: 900px)", width: 60, unit: "vw", ratio: 16 / 10 },
+  ...boxes[3].slice(2),
+];
 
 /**
- * The `sizes` for a tile's picture. Tiles are portrait (3:4, or 4:5 on phones)
- * and the picture fills them, so a landscape picture is drawn wider than the
- * tile: a 16:9 one about 2.4 times as wide. Asking for the tile's own width
- * would fetch a file too small and leave it soft.
- */
-function tileSizes(columns: 3 | 4, picture: ProjectImage): string {
-  const ratio = picture.src.width / picture.src.height;
-  return tileWidths[columns]
-    .map(([query, width, unit]) => {
-      const tileRatio = query ? 3 / 4 : 4 / 5;
-      const drawn = Math.round(width * Math.max(1, ratio / tileRatio));
-      return `${query} ${drawn}${unit}`.trim();
-    })
-    .join(", ");
-}
-
-/**
- * A grid of project tiles. Each tile is a real link to the project page, so it
- * works without JavaScript and can be opened in a new tab; the lightbox
- * (see Lightbox.tsx) intercepts ordinary clicks to show the project over the
- * current page, moving through the tiles of this grid.
+ * A plain grid of project tiles (see ProjectTile), one lightbox group. The portfolio, the
+ * service pages' related work and the case study's next projects use it.
  */
 export function WorkGrid({
   items,
   headingLevel = 3,
-  columns = 4,
-  showLabel = false,
-  filter = null,
+  columns = 3,
+  summary = false,
+  wide = false,
+  visible,
   preloadFirst = false,
 }: {
   items: (Project | WorkTile)[];
   headingLevel?: 2 | 3;
   columns?: 3 | 4;
-  showLabel?: boolean;
-  /** Hides the tiles that don't belong to this service (the portfolio filter). */
-  filter?: ServiceKey | null;
+  summary?: boolean;
+  /** Lets projects marked `wide` span two columns (three-column grids only). */
+  wide?: boolean;
+  /** Hides the tiles this returns false for (the portfolio filter). Wide tiles stay narrow then. */
+  visible?: (project: Project) => boolean;
   /** For a grid at the top of the page, where the first tile is the largest thing in view on a phone. */
   preloadFirst?: boolean;
 }) {
-  const Heading = `h${headingLevel}` as const;
   const tiles = items.map((item) => ("project" in item ? item : { project: item }));
+  const spanning = wide && columns === 3 && !visible;
   return (
-    <ul className={`work-grid${columns === 3 ? " work-grid--3" : ""}`} data-lightbox-group="">
+    <ul className={`tile-grid tile-grid--${columns}`} data-lightbox-group="">
       {tiles.map(({ project, image = 0 }, index) => {
-        const picture = project.gallery[image] ?? project.gallery[0]!;
-        const pictures = project.gallery.length;
+        const isWide = spanning && !!project.wide;
         return (
-          <li
+          <ProjectTile
             key={`${project.slug}-${image}`}
-            className="work-card"
-            hidden={filter ? !project.services.includes(filter) : undefined}
-            style={{ "--vt-name": `work-${project.slug}` } as CSSProperties}
-          >
-            <Link
-              href={`/work/${project.slug}`}
-              className="work-card__link"
-              aria-haspopup="dialog"
-              data-lightbox={project.slug}
-              data-lightbox-image={image}
-            >
-              <span className="work-card__media" data-lightbox-media="">
-                <Image
-                  src={picture.src}
-                  alt={picture.alt}
-                  fill
-                  placeholder="blur"
-                  preload={preloadFirst && index === 0}
-                  fetchPriority={preloadFirst && index === 0 ? "high" : undefined}
-                  sizes={tileSizes(columns, picture)}
-                />
-              </span>
-              {pictures > 1 && <span className="work-card__count">{pictures} images</span>}
-              <span className="work-card__caption">
-                {showLabel && (
-                  <span className="work-card__label">
-                    {project.status === "visualisation" ? statusLabels.visualisation : project.sector}
-                  </span>
-                )}
-                <Heading className="work-card__title">
-                  {project.title}
-                  <span className="work-card__arrow" aria-hidden="true">
-                    →
-                  </span>
-                </Heading>
-              </span>
-            </Link>
-          </li>
+            project={project}
+            image={image}
+            boxes={isWide ? wideBoxes : boxes[columns]}
+            headingLevel={headingLevel}
+            summary={summary}
+            preload={preloadFirst && index === 0}
+            hidden={visible ? !visible(project) : undefined}
+            className={isWide ? "tile--wide" : undefined}
+          />
         );
       })}
     </ul>

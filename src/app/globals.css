@@ -17,10 +17,13 @@
 @import "../styles/controls.css";
 @import "../styles/forms.css";
 @import "../styles/header.css";
+@import "../styles/bands.css";
+@import "../styles/tiles.css";
 @import "../styles/home.css";
 @import "../styles/consult.css";
 @import "../styles/footer.css";
 @import "../styles/pages.css";
+@import "../styles/services.css";
 @import "../styles/journal.css";
 @import "../styles/project.css";
 @import "../styles/enquiry.css";

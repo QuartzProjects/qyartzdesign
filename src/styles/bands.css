@@ -1,0 +1,140 @@
+/* ----- The cream band ---------------------------------------------------- */
+
+/*
+ * The one light section a page may have (CreamBand.tsx). Only the aliases from
+ * globals.css: dark headings on cream, the soft dark for text, and the deep gold rule
+ * colour for eyebrows, numerals, emphasis and hairlines.
+ */
+.cream-band {
+  background: var(--paper);
+  color: var(--on-paper-soft);
+}
+
+.cream-band :is(h2, h3, h4) {
+  color: var(--on-paper);
+}
+
+.cream-band :is(h2, h3) em,
+.cream-band .eyebrow,
+.cream-band .numeral {
+  color: var(--on-paper-accent);
+}
+
+.cream-band p {
+  color: var(--on-paper-soft);
+}
+
+.cream-band .text-link {
+  color: var(--on-paper);
+}
+
+.cream-band .text-link:is(:hover, :focus-visible) {
+  color: var(--on-paper-accent);
+}
+
+/* The gold focus ring would vanish on cream. */
+.cream-band :focus-visible {
+  outline-color: var(--on-paper);
+}
+
+/* ----- Process steps ----------------------------------------------------- */
+
+/* The five stages (ProcessSteps.tsx): a list on phones, a row of five from 900px. */
+.process-steps {
+  --steps-rule: var(--line-soft);
+  --steps-title: var(--ink);
+  --steps-text: var(--ink-soft);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--steps-rule);
+}
+
+.process-steps--paper {
+  --steps-rule: var(--on-paper-accent);
+  --steps-title: var(--on-paper);
+  --steps-text: var(--on-paper-soft);
+}
+
+.process-steps__step {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: var(--s-4);
+  padding-block: var(--s-5);
+  border-bottom: 1px solid var(--steps-rule);
+}
+
+.process-steps__numeral {
+  grid-row: span 2;
+  padding-top: 0.45em;
+}
+
+.process-steps__title {
+  font-size: var(--t-h3);
+  line-height: 1.15;
+  color: var(--steps-title);
+}
+
+.process-steps .process-steps__text {
+  max-width: 34em;
+  margin-top: var(--s-2);
+  font-size: var(--t-small);
+  line-height: 1.6;
+  color: var(--steps-text);
+}
+
+@media (min-width: 900px) {
+  .process-steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--gutter);
+    border-top: 0;
+  }
+
+  .process-steps__step {
+    display: block;
+    padding-block: var(--s-5) 0;
+    border-top: 1px solid var(--steps-rule);
+    border-bottom: 0;
+  }
+
+  .process-steps__numeral {
+    display: block;
+    padding-top: 0;
+  }
+
+  .process-steps__title {
+    margin-top: var(--s-6);
+  }
+
+  .process-steps .process-steps__text {
+    margin-top: var(--s-3);
+  }
+
+  /* Three across (the Studio page's values). */
+  .process-steps--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ----- Testimonial ------------------------------------------------------- */
+
+/* TestimonialSlot.tsx: shown only once a real testimonial is in content.ts. */
+.testimonial__figure {
+  display: grid;
+  gap: var(--s-6);
+  max-width: 56rem;
+}
+
+.testimonial__quote {
+  color: var(--ink);
+}
+
+.testimonial__by {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  color: var(--gold);
+}
+
+.testimonial__project {
+  color: var(--ink-muted);
+}

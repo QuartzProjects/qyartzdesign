@@ -62,7 +62,7 @@ test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
           * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
           p { margin-bottom: 2em !important; }`,
       });
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const overflow = await page.evaluate((vw) => document.documentElement.scrollWidth - vw, page.viewportSize()!.width);
       expect(overflow, route).toBeLessThanOrEqual(0);
     }
   });
@@ -71,7 +71,7 @@ test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
     await page.setViewportSize({ width: 320, height: 256 });
     for (const route of routes) {
       await page.goto(route);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const overflow = await page.evaluate((vw) => document.documentElement.scrollWidth - vw, page.viewportSize()!.width);
       expect(overflow, route).toBeLessThanOrEqual(0);
     }
   });

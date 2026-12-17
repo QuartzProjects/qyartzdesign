@@ -43,10 +43,31 @@ test.describe("SEO, sharing and headers", () => {
     }
   });
 
-  test("a 404 has no canonical link", async ({ page }) => {
+  test("a 404 says so in its title and has no canonical link", async ({ page }) => {
     await page.goto("/not-a-page");
+    await expect(page).toHaveTitle("Page not found · Quartz Projects");
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     expect(await robotsMeta(page)).toContain("noindex");
+  });
+
+  test("a case study describes the project as a creative work by the studio", async ({ page, request }) => {
+    await page.goto("/work/hostel-coffee-bar");
+    const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+    const work = blocks.find((b) => b["@type"] === "CreativeWork");
+    expect(work).toMatchObject({
+      "@id": `${SITE}/work/hostel-coffee-bar#work`,
+      name: "Hostel Coffee Bar",
+      url: `${SITE}/work/hostel-coffee-bar`,
+      creativeWorkStatus: "3D visualisation",
+      creator: { "@id": `${SITE}/#business` },
+    });
+    expect(work.image).toHaveLength(3);
+    // No location or year has been published for it, so neither is claimed.
+    expect(work.locationCreated).toBeUndefined();
+    expect(work.dateCreated).toBeUndefined();
+    const picture = await request.get(new URL(work.image[0].contentUrl).pathname);
+    expect(picture.status()).toBe(200);
+    expect(blocks.some((b) => b["@type"] === "BreadcrumbList")).toBe(true);
   });
 
   test("structured data describes the business as a local business", async ({ page, request }) => {
@@ -124,9 +145,9 @@ test.describe("SEO, sharing and headers", () => {
 
   test("images are served responsively in modern formats", async ({ page }) => {
     await page.goto("/");
-    const lazy = await page.locator(".work-card img").first().getAttribute("loading");
+    const lazy = await page.locator(".tile img").first().getAttribute("loading");
     expect(lazy).toBe("lazy");
-    const card = page.locator(".work-card img").first();
+    const card = page.locator(".tile img").first();
     await card.scrollIntoViewIfNeeded();
     await expect(card).toHaveAttribute("srcset", /w,/);
     const type = await card.evaluate(async (img: HTMLImageElement) => {
@@ -138,7 +159,7 @@ test.describe("SEO, sharing and headers", () => {
 
     // On the portfolio the first tile is the largest thing in view on a phone, so it loads first.
     await page.goto("/work");
-    const tiles = page.locator(".work-card img");
+    const tiles = page.locator(".tile img");
     await expect(tiles.first()).toHaveAttribute("fetchpriority", "high");
     expect(await tiles.first().getAttribute("loading")).not.toBe("lazy");
     await expect(tiles.nth(1)).toHaveAttribute("loading", "lazy");

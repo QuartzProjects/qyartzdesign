@@ -248,12 +248,12 @@ html:has(.lightbox[open]) {
   view-transition-name: lb-panel;
 }
 
-.lightbox__eyebrow {
-  color: var(--gold);
+.lightbox__status {
+  margin: 0;
 }
 
 .lightbox__title {
-  margin-top: 16px;
+  margin-top: 18px;
   font-size: 36px;
   line-height: 1.08;
 }
@@ -265,13 +265,21 @@ html:has(.lightbox[open]) {
   line-height: 1.7;
 }
 
+/* Short facts two to a row; scope and services across the panel. */
 .lightbox__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--s-5);
   margin: 28px 0 0;
 }
 
 .lightbox__facts > div {
   padding: 14px 0 12px;
   border-top: 1px solid var(--line-faint);
+}
+
+.lightbox__facts > .lightbox__facts-wide {
+  grid-column: 1 / -1;
 }
 
 .lightbox__facts dt {
@@ -298,7 +306,8 @@ html:has(.lightbox[open]) {
   list-style: none;
 }
 
-.lightbox__list li + li::before {
+/* The dot trails each item, so a wrapped line never starts with one. */
+.lightbox__list li:not(:last-child)::after {
   content: "·";
   margin: 0 10px;
   color: var(--gold-deep);

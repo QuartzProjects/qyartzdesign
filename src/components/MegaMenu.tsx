@@ -153,8 +153,7 @@ export function MegaMenu({
                   ))}
               </ul>
               {group.key === "build" && (
-                // TODO: point at /services once the services page exists (phase 2).
-                <Link href="/#services" className="text-link mega__all" onClick={close}>
+                <Link href="/services" className="text-link mega__all" onClick={close}>
                   All services <span className="text-link__arrow" aria-hidden="true">→</span>
                 </Link>
               )}

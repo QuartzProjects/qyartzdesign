@@ -153,6 +153,18 @@ test.describe("journal articles", () => {
     for (const path of journalPosts) expect(xml).not.toContain(path);
   });
 
+  test("the article is a 720px column at 19px, with pull quotes", async ({ page }) => {
+    await page.goto("/journal/see-it-before-you-build-it");
+    const body = page.locator(".post__body");
+    expect((await body.boundingBox())!.width).toBe(720);
+    expect(await body.locator("p").nth(1).evaluate((p) => getComputedStyle(p).fontSize)).toBe("19px");
+    const quote = body.locator("blockquote");
+    await expect(quote).toHaveCount(1);
+    await expect(quote).toContainText("Changing the colour of a joinery finish");
+    const size = await quote.evaluate((q) => parseFloat(getComputedStyle(q).fontSize));
+    expect(size).toBeGreaterThan(26);
+  });
+
   test("an unknown post is a 404", async ({ request }) => {
     expect((await request.get("/journal/not-a-post")).status()).toBe(404);
   });

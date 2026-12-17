@@ -58,7 +58,7 @@ test.describe("phone action bar @mobile", () => {
   test("hides while the lightbox is open", async ({ page }) => {
     await page.goto("/work");
     await waitForHydration(page);
-    await page.locator(".work-card__link").first().click();
+    await page.locator(".tile__link").first().click();
     await expect(page.locator(".lightbox")).toBeVisible();
     await expect(bar(page)).toBeHidden();
     await page.keyboard.press("Escape");

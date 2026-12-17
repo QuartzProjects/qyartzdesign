@@ -40,6 +40,7 @@ export const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://designbyquartz
 
 const allRoutes = [
   "/",
+  "/services",
   ...servicePaths,
   "/studio",
   ...draftRoutes,
@@ -52,6 +53,15 @@ const allRoutes = [
   "/work/residential-refurbishment",
   "/work/hostel-coffee-bar",
   "/work/hostel-corridor-bar",
+  "/work/courtyard-garden",
+  "/work/open-plan-living",
+  "/work/the-apartment",
+  "/work/terrace-garden",
+  "/work/the-majlis",
+  "/work/the-main-suite",
+  "/work/bathrooms",
+  "/privacy",
+  "/accessibility",
 ];
 
 /** Every page this build serves: drafts are not built for the live site. */

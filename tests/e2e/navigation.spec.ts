@@ -2,6 +2,9 @@ import { expect, test } from "@playwright/test";
 
 import { routes, servicePaths, trackErrors } from "./helpers";
 
+/** The only links that leave the site: the ICO's complaints page, from the privacy notice. */
+const offSite = ["https://ico.org.uk/make-a-complaint/"];
+
 test.describe("links and navigation", () => {
   test("every internal link on every page resolves, and every #anchor exists", async ({ page, request }) => {
     const seen = new Map<string, number>();
@@ -16,7 +19,11 @@ test.describe("links and navigation", () => {
           external.push(href);
           continue;
         }
-        expect(href, `absolute external link on ${route}`).not.toMatch(/^https?:\/\//);
+        // Links off the site are few, and named here; the suite runs offline, so they aren't fetched.
+        if (/^https?:\/\//.test(href)) {
+          expect(offSite, `external link on ${route}`).toContain(href);
+          continue;
+        }
         const [path, hash] = href.split("#");
         if (hash) anchors.add(`${path || route}#${hash}`);
         if (path && !seen.has(path)) seen.set(path, 0);
@@ -93,7 +100,8 @@ test.describe("links and navigation", () => {
       ["/work/period-office", ["Home", "Work", "Period Office"]],
       ["/studio", ["Home", "Studio"]],
       ["/enquire", ["Home", "Book a consultation"]],
-      [servicePaths[0]!, ["Home", "Interior Design"]],
+      ["/services", ["Home", "Services"]],
+      [servicePaths[0]!, ["Home", "Services", "Interior Design"]],
     ];
     for (const [path, trail] of pages) {
       await page.goto(path);
@@ -113,7 +121,7 @@ test.describe("links and navigation", () => {
 
   test("calls to action lead to the enquiry form", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Begin your project" }).click();
+    await page.locator(".hero").getByRole("link", { name: "Book a consultation" }).click();
     await expect(page).toHaveURL(/\/enquire$/);
     await page.goBack();
     await page.locator(".consult-band").getByRole("link", { name: /Book a consultation/ }).click();
@@ -121,33 +129,41 @@ test.describe("links and navigation", () => {
     await expect(page.getByLabel("Name")).toBeVisible();
   });
 
-  test("project pages: next/previous cycle through all of them", async ({ page }) => {
+  test("project pages: the next project runs through all of them", async ({ page }) => {
     // Tiles open the lightbox (lightbox.spec.ts); the pages are what links and search engines reach.
     await page.goto("/work/tech-accessories-store");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tech Accessories Store");
 
-    // Next/previous run through every project in order, then wrap around.
+    // "Next project" runs through every project in order, then wraps around.
     const order = [
-      "period-office",
-      "residential-refurbishment",
-      "hostel-coffee-bar",
       "hostel-corridor-bar",
+      "courtyard-garden",
+      "open-plan-living",
+      "the-apartment",
+      "terrace-garden",
+      "the-majlis",
+      "the-main-suite",
+      "bathrooms",
       "boutique-fit-out",
+      "period-office",
+      "hostel-coffee-bar",
+      "residential-refurbishment",
       "tech-accessories-store",
     ];
+    const nextLink = page.getByRole("navigation", { name: "Next project" }).getByRole("link");
     for (const slug of order) {
-      await page.getByRole("link", { name: /^Next →/ }).click();
+      await nextLink.click();
       await expect(page).toHaveURL(new RegExp(`/work/${slug}$`));
       await expect(page.getByRole("heading", { level: 1 })).not.toBeEmpty();
     }
 
-    await page.getByRole("link", { name: /^← Previous/ }).click();
-    await expect(page).toHaveURL(/\/work\/boutique-fit-out$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/work\/residential-refurbishment$/);
 
-    // Project CTA pre-selects the matching project type on the form.
-    await page.getByRole("link", { name: "Start a conversation" }).click();
-    await expect(page).toHaveURL(/\/enquire\?type=retail-commercial$/);
-    await expect(page.getByRole("radio", { name: "Retail & Commercial" })).toBeChecked();
+    // The call to action carries the project's service and the project itself to the form.
+    await page.getByRole("link", { name: "Start a similar project" }).click();
+    await expect(page).toHaveURL(/\/enquire\?type=interior-design&ref=residential-refurbishment$/);
+    await expect(page.getByRole("radio", { name: "Interior Design" })).toBeChecked();
   });
 
   test("browser back and forward keep working", async ({ page }) => {
@@ -170,8 +186,21 @@ test.describe("links and navigation", () => {
       expect(res?.status(), path).toBe(404);
       await expect(page.getByRole("heading", { level: 1 })).toContainText("hasn't been");
     }
+    const more = page.getByRole("navigation", { name: "Elsewhere on the site" });
+    await expect(more.getByRole("link")).toHaveText(["Services", "The studio", "Book a consultation"]);
     await page.getByRole("link", { name: "Back to the homepage" }).click();
     await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("the footer links to the privacy and accessibility statements", async ({ page }) => {
+    await page.goto("/");
+    const legal = page.getByRole("contentinfo").getByRole("navigation", { name: "Legal" });
+    await legal.getByRole("link", { name: "Privacy" }).click();
+    await expect(page).toHaveURL(/\/privacy$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your details");
+    await page.getByRole("contentinfo").getByRole("navigation", { name: "Legal" }).getByRole("link", { name: "Accessibility" }).click();
+    await expect(page).toHaveURL(/\/accessibility$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("A website for");
   });
 
   test("keyboard: skip link is first, then the header in visual order", async ({ page }) => {
@@ -221,15 +250,60 @@ test.describe("links and navigation", () => {
   test("hover states respond", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
-    const card = page.locator(".work-card__link").first();
+    const card = page.locator(".tile__link").first();
     const img = card.locator("img");
     await card.hover();
     await expect
       .poll(async () => img.evaluate((el) => getComputedStyle(el).transform))
       .not.toBe("none");
-    const button = page.getByRole("link", { name: "Begin your project" });
+    const button = page.locator(".hero").getByRole("link", { name: "Book a consultation" });
     const before = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
     await button.hover();
     await expect.poll(async () => button.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(before);
+  });
+});
+
+test.describe("case study", () => {
+  test("shows the facts it has, and no empty story blocks", async ({ page }) => {
+    await page.goto("/work/hostel-coffee-bar");
+    const facts = page.locator(".case-facts dt");
+    await expect(facts).toHaveText(["Sector", "Services", "Status", "Scope"]);
+    await expect(page.locator(".case-head .eyebrow")).toHaveText("Hospitality · 3D visualisation");
+    // The brief, approach and outcome appear once written; none is yet.
+    await expect(page.locator(".case-story")).toHaveCount(0);
+    // The gallery holds the pictures after the cover, each opening the box at its own index.
+    await expect(page.locator(".case-gallery a[data-lightbox-image]")).toHaveCount(2);
+    expect(
+      await page.locator(".case-gallery a[data-lightbox-image]").evaluateAll((links) =>
+        links.map((a) => a.getAttribute("data-lightbox-image")),
+      ),
+    ).toEqual(["1", "2"]);
+    await expect(page.getByRole("navigation", { name: "Next project" }).getByRole("link")).toHaveAttribute(
+      "href",
+      "/work/residential-refurbishment",
+    );
+  });
+
+  test("a project with one picture has no gallery", async ({ page }) => {
+    await page.goto("/work/period-office");
+    await expect(page.locator(".case-gallery")).toHaveCount(0);
+    await expect(page.locator(".case-hero__hint")).toHaveText("View larger");
+  });
+
+  test("panoramas take a full row of the gallery; the pictures between them pair up", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/work/terrace-garden");
+    await expect(page.locator(".case-hero__hint")).toHaveText("View all 8 images");
+    const items = page.locator(".case-gallery__item");
+    const slots = await items.evaluateAll((els) =>
+      els.map((el) => el.className.match(/--(large|small|solo)/)![1] + (el.classList.contains("is-panorama") ? " panorama" : "")),
+    );
+    expect(slots).toEqual(["large", "small", "solo panorama", "small", "large", "solo panorama", "solo"]);
+    const gallery = (await page.locator(".case-gallery").boundingBox())!;
+    for (const index of [2, 5]) {
+      const box = (await items.nth(index).boundingBox())!;
+      expect(box.width, `picture ${index + 1}`).toBeCloseTo(gallery.width, 0);
+      expect(box.width / box.height, `picture ${index + 1}`).toBeCloseTo(16 / 9, 1);
+    }
   });
 });

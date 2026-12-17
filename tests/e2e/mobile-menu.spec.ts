@@ -98,7 +98,7 @@ test.describe("mobile menu @mobile", () => {
     await page.goto("/");
     for (const loc of [
       page.getByRole("button", { name: "Menu" }),
-      page.getByRole("link", { name: "Begin your project" }),
+      page.locator(".hero").getByRole("link", { name: "Book a consultation" }),
       page.locator(".consult-band").getByRole("link", { name: /Book a consultation/ }),
       page.locator(".action-bar").getByRole("link", { name: /Call/ }),
       page.locator(".action-bar").getByRole("link", { name: "Book a consultation" }),
