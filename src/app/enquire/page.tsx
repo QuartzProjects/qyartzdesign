@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
-
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Enquire",
   description: `Begin your project with ${site.name}. Tell us about your home, shop or workplace and we'll arrange a consultation.`,
-  alternates: { canonical: "/enquire" },
-};
+  path: "/enquire",
+});
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

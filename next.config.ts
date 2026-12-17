@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 
 const isPreview = process.env.VERCEL_ENV === "preview";
 
+// Matches isProductionDeployment() in src/lib/site.ts: only the live site may be indexed.
+const isProduction = (process.env.VERCEL_ENV ?? process.env.DEPLOY_ENV) === "production";
+
 // Vercel's preview toolbar (comments, share) loads from vercel.live on preview
 // deployments only, so it is allowed there and nowhere else.
 const toolbar = isPreview ? " https://vercel.live" : "";
@@ -41,6 +44,8 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
           },
+          // Covers images and files too, which can't carry a robots meta tag.
+          ...(isProduction ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
         ],
       },
     ];

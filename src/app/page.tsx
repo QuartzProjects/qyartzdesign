@@ -4,8 +4,17 @@ import Link from "next/link";
 import heroImage from "@/assets/hero-bar-dining.jpg";
 import { CtaBand } from "@/components/CtaBand";
 import { WorkGrid } from "@/components/WorkGrid";
+import { pageMetadata } from "@/lib/metadata";
 import { projects } from "@/lib/projects";
 import { services } from "@/lib/services";
+import { site } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: `${site.name} · Interior design, London & the South East`,
+  absoluteTitle: true,
+  description: site.description,
+  path: "/",
+});
 
 export default function HomePage() {
   return (

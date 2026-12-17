@@ -53,6 +53,19 @@ The post starts here. Use ## for section headings and [links](/3d-design) as usu
   To publish, change it to `draft: false` (or remove the line).
 - The build stops with the file name if a post is missing a field or its cover image.
 
+## Search engines and the domain
+
+- Canonical links, the sitemap, robots.txt, share cards and structured data all use
+  `NEXT_PUBLIC_SITE_URL`, which defaults to `https://designbyquartz.com`. Nothing points
+  at a `*.vercel.app` address.
+- Only the production deployment is indexed. Previews and local builds send
+  `noindex` (a meta tag on every page and an `X-Robots-Tag` header on every response,
+  images included) and robots.txt turns crawlers away.
+- The sitemap lists every public page, project and published journal post.
+- The business is described to search engines as a LocalBusiness with logo, phone, email,
+  address and the services it offers. Details still to come are marked `TODO(client)` in
+  `src/lib/site.ts`: run `git grep "TODO(client)"` to list them.
+
 ## Enquiry form delivery
 
 The form validates in the browser and again on the server (`/api/enquire`).
@@ -77,6 +90,8 @@ npm run build && npm start
 
 ```bash
 npm run build
-npm run test:e2e                     # Playwright: layout, navigation, menu, form, API, a11y, SEO, motion
+npm run test:e2e                     # Playwright: layout, navigation, menu, portfolio, lightbox,
+                                     # journal, form, API, a11y, SEO, motion (as a preview build)
+npm run test:e2e:production          # rebuilds as the live site and checks indexing, robots and drafts
 node scripts/load-test.mjs http://localhost:3000 20 50   # 20s at 50 concurrent users
 ```

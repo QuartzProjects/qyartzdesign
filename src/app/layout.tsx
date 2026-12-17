@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 
+import logo from "@/assets/logo-lockup.png";
+import { JsonLd } from "@/components/JsonLd";
 import { Lightbox } from "@/components/Lightbox";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { services } from "@/lib/services";
-import { site, siteUrl } from "@/lib/site";
+import { isProductionDeployment, site, siteUrl } from "@/lib/site";
 
 import "./globals.css";
 
@@ -32,7 +34,10 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: site.name,
-  alternates: { canonical: "/" },
+  // Each page sets its own canonical; pages without one (404s) get none.
+  // Only the live site is indexed: previews and local builds ask search engines to stay away.
+  // (Indexing is the default, so production adds no tag and can't contradict a page's own noindex.)
+  ...(isProductionDeployment() ? {} : { robots: { index: false, follow: false } }),
   openGraph: {
     type: "website",
     siteName: site.name,
@@ -53,18 +58,33 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-const organisationJsonLd = {
+const base = siteUrl();
+const address = Object.fromEntries(Object.entries(site.address).filter(([, value]) => value));
+
+/** Who the site belongs to, for search engines. Details come from src/lib/site.ts. */
+const businessJsonLd = {
   "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  "@id": `${siteUrl()}/#business`,
+  "@type": ["LocalBusiness", "ProfessionalService"],
+  "@id": `${base}/#business`,
   name: site.name,
+  url: `${base}/`,
+  logo: { "@type": "ImageObject", url: `${base}${logo.src}`, width: logo.width, height: logo.height },
+  image: `${base}/opengraph-image.jpg`,
   description: site.description,
-  url: siteUrl(),
-  telephone: "+44 20 8036 1217",
-  email: site.email,
-  areaServed: ["London", "South East England"],
   slogan: site.tagline,
+  telephone: site.phone.international,
+  email: site.email,
+  address: { "@type": "PostalAddress", ...address },
+  areaServed: [
+    { "@type": "City", name: "London" },
+    { "@type": "AdministrativeArea", name: "South East England" },
+  ],
   knowsAbout: ["Interior design", "Retail design", "Commercial interior design", "3D visualisation"],
+  makesOffer: services.map((s) => ({
+    "@type": "Offer",
+    itemOffered: { "@type": "Service", "@id": `${base}${s.href}#service`, name: s.title, url: `${base}${s.href}` },
+  })),
+  ...(site.sameAs.length > 0 ? { sameAs: site.sameAs } : {}),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -76,10 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
         />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organisationJsonLd) }}
-        />
+        <JsonLd data={businessJsonLd} />
       </head>
       <body>
         <a className="skip-link" href="#main">

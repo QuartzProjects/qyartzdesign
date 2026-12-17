@@ -9,6 +9,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test --trace off",
+    "test:e2e:production": "DEPLOY_ENV=production next build && SITE_MODE=production DEPLOY_ENV=production playwright test --trace off tests/e2e/seo.spec.ts",
     "test:load": "node scripts/load-test.mjs",
     "lint": "oxlint --deny-warnings && tsc --noEmit"
   },

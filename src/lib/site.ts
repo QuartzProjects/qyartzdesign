@@ -8,19 +8,42 @@ export const site = {
   tagline: "Interiors with a golden thread.",
   description:
     "Residential, retail and commercial interior design, with photoreal 3D at every stage. London & the South East.",
-  phone: { display: "0208 036 1217", href: "tel:+442080361217" },
+  phone: { display: "0208 036 1217", href: "tel:+442080361217", international: "+44 20 8036 1217" },
   // The design shows "[NEW EMAIL]@designbyquartz.com": the address was still to be
   // chosen. Change it here and it updates everywhere, including the enquiry form.
   email: "hello@designbyquartz.com",
   area: "London & the South East",
+  /** The studio's address, as search engines show it. Empty fields are left out. */
+  address: {
+    // TODO(client): add the street address and postcode (the registered address on quartzlondon.com).
+    streetAddress: "",
+    postalCode: "",
+    addressLocality: "London",
+    addressCountry: "GB",
+  },
+  // TODO(client): add the studio's public profiles (Instagram, LinkedIn, Houzz, Google Business
+  // Profile…) as full URLs. Search engines use them to connect the profiles to this website.
+  sameAs: [] as string[],
 } as const;
 
+/** The live site's address, used for canonical links, the sitemap, robots.txt and social cards. */
+export const DEFAULT_SITE_URL = "https://designbyquartz.com";
+
+/**
+ * NEXT_PUBLIC_SITE_URL if set (for a staging domain, say), otherwise the live domain.
+ * Deliberately never the deployment's own *.vercel.app address: previews point search
+ * engines and share cards at the real site.
+ */
 export function siteUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL;
-  if (configured) return configured.replace(/\/$/, "");
-  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (vercelProd) return `https://${vercelProd}`;
-  return `https://${site.domain}`;
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!configured) return DEFAULT_SITE_URL;
+  let url: URL;
+  try {
+    url = new URL(configured);
+  } catch {
+    throw new Error(`NEXT_PUBLIC_SITE_URL must be a full address such as ${DEFAULT_SITE_URL}, not "${configured}"`);
+  }
+  return `${url.origin}${url.pathname.replace(/\/$/, "")}`;
 }
 
 /**

@@ -21,6 +21,7 @@ const defaultImages: OgImage[] = [
  */
 export function pageMetadata({
   title,
+  absoluteTitle = false,
   description,
   path,
   images = defaultImages,
@@ -30,6 +31,8 @@ export function pageMetadata({
   noIndex = false,
 }: {
   title: string;
+  /** Use the title as written, without " · Quartz Projects" after it (the home page). */
+  absoluteTitle?: boolean;
   description: string;
   path: string;
   images?: OgImage[];
@@ -39,9 +42,9 @@ export function pageMetadata({
   modifiedTime?: string;
   noIndex?: boolean;
 }): Metadata {
-  const fullTitle = `${title} · ${site.name}`;
+  const fullTitle = absoluteTitle ? title : `${title} · ${site.name}`;
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
     openGraph: {

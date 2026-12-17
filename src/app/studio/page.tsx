@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 
 import heroImage from "@/assets/hero-bar-dining.jpg";
 import { CtaBand } from "@/components/CtaBand";
+import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Studio",
   description: `${site.name} is an interior design studio for homes, shops, hospitality and workplaces across ${site.area}, with photoreal 3D at every stage.`,
-  alternates: { canonical: "/studio" },
-};
+  path: "/studio",
+});
 
 const steps = [
   {

@@ -12,7 +12,17 @@ export const journalPosts = [
 /** Shown on previews and local builds, but noindex and left out of the sitemap. */
 export const draftRoutes = [...journalPosts];
 
-export const routes = [
+/**
+ * The suite normally runs against a local build, which behaves like a preview: drafts
+ * show and nothing is indexed. `npm run test:e2e:production` builds as the live site
+ * and sets SITE_MODE=production to check that side instead.
+ */
+export const productionMode = process.env.SITE_MODE === "production";
+
+/** Where canonical links, the sitemap and share cards should point. */
+export const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://designbyquartz.com").replace(/\/$/, "");
+
+const allRoutes = [
   "/",
   ...servicePaths,
   "/studio",
@@ -28,6 +38,9 @@ export const routes = [
   "/work/hostel-coffee-bar",
   "/work/hostel-corridor-bar",
 ];
+
+/** Every page this build serves: drafts are not built for the live site. */
+export const routes = productionMode ? allRoutes.filter((r) => !draftRoutes.includes(r)) : allRoutes;
 
 export const viewports = [
   { width: 320, height: 640 },
