@@ -15,6 +15,7 @@
 @import "../styles/base.css";
 @import "../styles/type.css";
 @import "../styles/controls.css";
+@import "../styles/forms.css";
 @import "../styles/header.css";
 @import "../styles/home.css";
 @import "../styles/cta.css";
@@ -57,6 +58,7 @@
   --wash: rgb(233 211 164 / 0.05);
   --shadow: rgb(0 0 0 / 0.45);
   --lightbox-scrim: rgb(16 12 8 / 0.94);
+  --tag-bg: rgb(20 16 11 / 0.72); /* the scrim colour, for tags set over pictures */
 
   /*
    * The cream band: aliases of the colours above, never new values. One band per page at

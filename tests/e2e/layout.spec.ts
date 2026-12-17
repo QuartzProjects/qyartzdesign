@@ -46,10 +46,17 @@ test.describe("layout holds at every size", () => {
         );
         expect(broken, `${route} broken images`).toEqual([]);
 
-        // Body copy never drops below a readable size.
+        // Body copy never drops below a readable size. Tracked capitals (field labels at 11.5px,
+        // picture tags at 10.5px) read larger than their size, so they may go a little smaller.
         const tiny = await page.evaluate(() =>
           Array.from(document.querySelectorAll<HTMLElement>("main p, main li, main a, main label, main button"))
-            .filter((el) => el.offsetParent !== null && parseFloat(getComputedStyle(el).fontSize) < 12)
+            .filter((el) => {
+              if (el.offsetParent === null) return false;
+              const style = getComputedStyle(el);
+              const size = parseFloat(style.fontSize);
+              const capitals = style.textTransform === "uppercase" && parseFloat(style.letterSpacing) >= size * 0.1;
+              return size < (capitals ? 10.5 : 12);
+            })
             .map((el) => el.textContent?.trim().slice(0, 40)),
         );
         expect(tiny, `${route} text under 12px`).toEqual([]);
