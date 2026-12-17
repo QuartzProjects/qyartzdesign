@@ -53,6 +53,8 @@ const allRoutes = [
   "/work/residential-refurbishment",
   "/work/hostel-coffee-bar",
   "/work/hostel-corridor-bar",
+  "/privacy",
+  "/accessibility",
 ];
 
 /** Every page this build serves: drafts are not built for the live site. */

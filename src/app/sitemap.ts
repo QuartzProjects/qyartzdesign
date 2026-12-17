@@ -20,6 +20,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "yearly" as const,
     priority: 0.6,
   }));
+  const legal = ["/privacy", "/accessibility"].map((path) => ({
+    url: `${base}${path}`,
+    changeFrequency: "yearly" as const,
+    priority: 0.3,
+  }));
   // Drafts are noindex, so they stay out of the sitemap even where they are shown.
   const journal = posts.map((post) => ({
       url: `${base}/journal/${post.slug}`,
@@ -27,5 +32,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly" as const,
       priority: 0.5,
     }));
-  return [...pages, ...work, ...journal];
+  return [...pages, ...work, ...legal, ...journal];
 }

@@ -84,11 +84,22 @@ export async function SiteFooter() {
       </div>
 
       <div className="site-footer__base wrap">
-        <p>
-          © {year} {site.name}
+        <p className="site-footer__line">
+          <span>
+            © {year} {site.name}
+          </span>
+          <span>{site.relationship}</span>
         </p>
-        <p>{site.relationship}</p>
-        {/* TODO: Privacy and Accessibility join this row with their pages (phase 2.7). */}
+        <nav aria-label="Legal">
+          <ul className="site-footer__legal">
+            <li>
+              <Link href="/privacy">Privacy</Link>
+            </li>
+            <li>
+              <Link href="/accessibility">Accessibility</Link>
+            </li>
+          </ul>
+        </nav>
       </div>
     </footer>
   );

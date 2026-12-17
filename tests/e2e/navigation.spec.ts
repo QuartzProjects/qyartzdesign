@@ -2,6 +2,9 @@ import { expect, test } from "@playwright/test";
 
 import { routes, servicePaths, trackErrors } from "./helpers";
 
+/** The only links that leave the site: the ICO's complaints page, from the privacy notice. */
+const offSite = ["https://ico.org.uk/make-a-complaint/"];
+
 test.describe("links and navigation", () => {
   test("every internal link on every page resolves, and every #anchor exists", async ({ page, request }) => {
     const seen = new Map<string, number>();
@@ -16,7 +19,11 @@ test.describe("links and navigation", () => {
           external.push(href);
           continue;
         }
-        expect(href, `absolute external link on ${route}`).not.toMatch(/^https?:\/\//);
+        // Links off the site are few, and named here; the suite runs offline, so they aren't fetched.
+        if (/^https?:\/\//.test(href)) {
+          expect(offSite, `external link on ${route}`).toContain(href);
+          continue;
+        }
         const [path, hash] = href.split("#");
         if (hash) anchors.add(`${path || route}#${hash}`);
         if (path && !seen.has(path)) seen.set(path, 0);
@@ -172,8 +179,21 @@ test.describe("links and navigation", () => {
       expect(res?.status(), path).toBe(404);
       await expect(page.getByRole("heading", { level: 1 })).toContainText("hasn't been");
     }
+    const more = page.getByRole("navigation", { name: "Elsewhere on the site" });
+    await expect(more.getByRole("link")).toHaveText(["Services", "The studio", "Book a consultation"]);
     await page.getByRole("link", { name: "Back to the homepage" }).click();
     await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("the footer links to the privacy and accessibility statements", async ({ page }) => {
+    await page.goto("/");
+    const legal = page.getByRole("contentinfo").getByRole("navigation", { name: "Legal" });
+    await legal.getByRole("link", { name: "Privacy" }).click();
+    await expect(page).toHaveURL(/\/privacy$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your details");
+    await page.getByRole("contentinfo").getByRole("navigation", { name: "Legal" }).getByRole("link", { name: "Accessibility" }).click();
+    await expect(page).toHaveURL(/\/accessibility$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("A website for");
   });
 
   test("keyboard: skip link is first, then the header in visual order", async ({ page }) => {
