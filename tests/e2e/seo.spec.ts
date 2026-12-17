@@ -49,6 +49,26 @@ test.describe("SEO, sharing and headers", () => {
     expect(await robotsMeta(page)).toContain("noindex");
   });
 
+  test("a case study describes the project as a creative work by the studio", async ({ page, request }) => {
+    await page.goto("/work/hostel-coffee-bar");
+    const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+    const work = blocks.find((b) => b["@type"] === "CreativeWork");
+    expect(work).toMatchObject({
+      "@id": `${SITE}/work/hostel-coffee-bar#work`,
+      name: "Hostel Coffee Bar",
+      url: `${SITE}/work/hostel-coffee-bar`,
+      creativeWorkStatus: "3D visualisation",
+      creator: { "@id": `${SITE}/#business` },
+    });
+    expect(work.image).toHaveLength(3);
+    // No location or year has been published for it, so neither is claimed.
+    expect(work.locationCreated).toBeUndefined();
+    expect(work.dateCreated).toBeUndefined();
+    const picture = await request.get(new URL(work.image[0].contentUrl).pathname);
+    expect(picture.status()).toBe(200);
+    expect(blocks.some((b) => b["@type"] === "BreadcrumbList")).toBe(true);
+  });
+
   test("structured data describes the business as a local business", async ({ page, request }) => {
     await page.goto("/studio");
     const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));

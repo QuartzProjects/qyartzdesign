@@ -122,12 +122,12 @@ test.describe("links and navigation", () => {
     await expect(page.getByLabel("Name")).toBeVisible();
   });
 
-  test("project pages: next/previous cycle through all of them", async ({ page }) => {
+  test("project pages: the next project runs through all of them", async ({ page }) => {
     // Tiles open the lightbox (lightbox.spec.ts); the pages are what links and search engines reach.
     await page.goto("/work/tech-accessories-store");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tech Accessories Store");
 
-    // Next/previous run through every project in order, then wrap around.
+    // "Next project" runs through every project in order, then wraps around.
     const order = [
       "hostel-corridor-bar",
       "boutique-fit-out",
@@ -136,18 +136,19 @@ test.describe("links and navigation", () => {
       "residential-refurbishment",
       "tech-accessories-store",
     ];
+    const nextLink = page.getByRole("navigation", { name: "Next project" }).getByRole("link");
     for (const slug of order) {
-      await page.getByRole("link", { name: /^Next →/ }).click();
+      await nextLink.click();
       await expect(page).toHaveURL(new RegExp(`/work/${slug}$`));
       await expect(page.getByRole("heading", { level: 1 })).not.toBeEmpty();
     }
 
-    await page.getByRole("link", { name: /^← Previous/ }).click();
+    await page.goBack();
     await expect(page).toHaveURL(/\/work\/residential-refurbishment$/);
 
-    // Project CTA pre-selects the matching project type on the form.
-    await page.getByRole("link", { name: "Start a conversation" }).click();
-    await expect(page).toHaveURL(/\/enquire\?type=interior-design$/);
+    // The call to action carries the project's service and the project itself to the form.
+    await page.getByRole("link", { name: "Start a similar project" }).click();
+    await expect(page).toHaveURL(/\/enquire\?type=interior-design&ref=residential-refurbishment$/);
     await expect(page.getByRole("radio", { name: "Interior Design" })).toBeChecked();
   });
 
@@ -232,5 +233,33 @@ test.describe("links and navigation", () => {
     const before = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
     await button.hover();
     await expect.poll(async () => button.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(before);
+  });
+});
+
+test.describe("case study", () => {
+  test("shows the facts it has, and no empty story blocks", async ({ page }) => {
+    await page.goto("/work/hostel-coffee-bar");
+    const facts = page.locator(".case-facts dt");
+    await expect(facts).toHaveText(["Sector", "Services", "Status", "Scope"]);
+    await expect(page.locator(".case-head .eyebrow")).toHaveText("Hospitality · 3D visualisation");
+    // The brief, approach and outcome appear once written; none is yet.
+    await expect(page.locator(".case-story")).toHaveCount(0);
+    // The gallery holds the pictures after the cover, each opening the box at its own index.
+    await expect(page.locator(".case-gallery a[data-lightbox-image]")).toHaveCount(2);
+    expect(
+      await page.locator(".case-gallery a[data-lightbox-image]").evaluateAll((links) =>
+        links.map((a) => a.getAttribute("data-lightbox-image")),
+      ),
+    ).toEqual(["1", "2"]);
+    await expect(page.getByRole("navigation", { name: "Next project" }).getByRole("link")).toHaveAttribute(
+      "href",
+      "/work/residential-refurbishment",
+    );
+  });
+
+  test("a project with one picture has no gallery", async ({ page }) => {
+    await page.goto("/work/period-office");
+    await expect(page.locator(".case-gallery")).toHaveCount(0);
+    await expect(page.locator(".case-hero__hint")).toHaveText("View larger");
   });
 });

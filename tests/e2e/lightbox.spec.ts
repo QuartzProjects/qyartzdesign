@@ -179,7 +179,7 @@ test.describe("project lightbox", () => {
     await expect(page.locator("article img")).toHaveCount(3);
 
     // The pictures open the box at that picture; it has no link back to this same page.
-    await page.locator(".project-gallery__link").last().click();
+    await page.locator(".case-gallery__link").last().click();
     await expect(box(page)).toBeVisible();
     await expect(page.locator(".lightbox__thumb[aria-current='true']")).toHaveAccessibleName("Image 3 of 3");
     await expect(box(page).getByRole("link", { name: "View full case study" })).toHaveCount(0);
