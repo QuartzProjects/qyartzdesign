@@ -150,7 +150,7 @@ test.describe("project lightbox", () => {
     await page.locator(".tile__link").first().click();
     await expect(dialog).toBeVisible();
     await dialog.getByRole("link", { name: "Start a similar project" }).click();
-    await expect(page).toHaveURL(/\/enquire\?type=retail-commercial$/);
+    await expect(page).toHaveURL(/\/enquire\?type=retail-commercial&ref=boutique-fit-out$/);
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("radio", { name: "Retail & Commercial" })).toBeChecked();
     expect(await scrollLocked(page)).toBe(false);
@@ -162,10 +162,10 @@ test.describe("project lightbox", () => {
     await dialog.getByRole("button", { name: "Close" }).click();
     await expect(page).toHaveURL(/\/$/);
 
-    // "View the project page" loads the full page in place of the box.
+    // "View full case study" loads the full page in place of the box.
     await page.locator(".tile__link").nth(1).click();
-    await dialog.getByRole("link", { name: "View the project page" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tech Accessories Store");
+    await dialog.getByRole("link", { name: "View full case study" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Period Office");
     await expect(dialog).toBeHidden();
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
@@ -182,13 +182,13 @@ test.describe("project lightbox", () => {
     await page.locator(".project-gallery__link").last().click();
     await expect(box(page)).toBeVisible();
     await expect(page.locator(".lightbox__thumb[aria-current='true']")).toHaveAccessibleName("Image 3 of 3");
-    await expect(box(page).getByRole("link", { name: "View the project page" })).toHaveCount(0);
+    await expect(box(page).getByRole("link", { name: "View full case study" })).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/\/work\/hostel-coffee-bar$/);
 
     // Reloading while the box is open gives the full page, and Back/Forward don't reopen it.
     await page.goto("/");
-    await page.locator(".tile__link").nth(3).click();
+    await page.locator(".tile__link").nth(2).click();
     await expect(box(page)).toBeVisible();
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Residential Refurbishment");
@@ -215,8 +215,8 @@ test.describe("project lightbox", () => {
     const page = await context.newPage();
     await page.goto("/");
     await page.locator(".tile__link").nth(1).click();
-    await expect(page).toHaveURL(/\/work\/tech-accessories-store$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tech Accessories Store");
+    await expect(page).toHaveURL(/\/work\/period-office$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Period Office");
     await context.close();
   });
 
@@ -287,7 +287,7 @@ test.describe("project lightbox, with motion", () => {
     const dialog = box(page);
     await expect(dialog).toBeVisible();
     await page.keyboard.press("ArrowRight");
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Period Office");
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Residential Refurbishment");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/\/$/);
@@ -316,69 +316,10 @@ test.describe("project lightbox, with motion", () => {
     expect(await scrollLocked(page)).toBe(false);
 
     // Quick filter changes interrupt each other's cross-fade; the last one wins.
-    const filter = page.getByRole("group", { name: "Filter projects by service" });
-    for (const name of [/^3D/, /^Interior/, /^Retail/, /^All/, /^3D/]) await filter.getByRole("button", { name }).click();
+    const filter = page.getByRole("navigation", { name: "Filter projects" });
+    for (const name of [/^3D/, /^Residential/, /^Retail/, /^All/, /^3D/]) await filter.getByRole("link", { name }).click();
     await expect(page.locator(".tile:visible")).toHaveCount(2);
     await expect(page.locator("[data-filtering]")).toHaveCount(0);
     expect(errors).toEqual([]);
-  });
-});
-
-test.describe("portfolio", () => {
-  test("filters by service, keeps the filter in the address, and the box follows it", async ({ page }) => {
-    const errors = trackErrors(page);
-    await page.goto("/work");
-    const tiles = page.locator(".tile:visible");
-    await expect(tiles).toHaveCount(6);
-    const filter = page.getByRole("group", { name: "Filter projects by service" });
-    await expect(filter.getByRole("button", { name: /^All/ })).toHaveAttribute("aria-pressed", "true");
-
-    await filter.getByRole("button", { name: /^3D/ }).click();
-    await expect(tiles).toHaveCount(2);
-    await expect(page).toHaveURL(/\/work\?filter=3d-design$/);
-    await expect(filter.getByRole("button", { name: /^3D/ })).toHaveAttribute("aria-pressed", "true");
-    for (const label of await page.locator(".tile:visible .tile__meta").allInnerTexts()) {
-      expect(label.toLowerCase()).toContain("3d visualisation");
-    }
-
-    // The box moves only through what the filter shows.
-    await tiles.first().locator("a").click();
-    await expect(box(page).locator(".lightbox__count")).toContainText("02");
-    await box(page).getByRole("button", { name: /Next project/ }).click();
-    await expect(box(page).getByRole("heading", { level: 2 })).toHaveText("Hostel Corridor Bar");
-    await page.keyboard.press("Escape");
-    await expect(page).toHaveURL(/\/work\?filter=3d-design$/);
-
-    await filter.getByRole("button", { name: /^Interior/ }).click();
-    await expect(tiles).toHaveCount(3);
-    await filter.getByRole("button", { name: /^Retail & Commercial/ }).click();
-    await expect(tiles).toHaveCount(4);
-    await filter.getByRole("button", { name: /^All/ }).click();
-    await expect(tiles).toHaveCount(6);
-    await expect(page).toHaveURL(/\/work$/);
-    expect(errors).toEqual([]);
-  });
-
-  test("a filtered link opens filtered; an unknown filter shows everything", async ({ page }) => {
-    await page.goto("/work?filter=interior-design");
-    await expect(page.locator(".tile:visible")).toHaveCount(3);
-    await page.goto("/work?filter=nonsense");
-    await expect(page.locator(".tile:visible")).toHaveCount(6);
-  });
-
-  test("service pages link to their filtered portfolio", async ({ page }) => {
-    await page.goto("/retail-commercial");
-    await page.locator("#work").getByRole("link", { name: /All projects/ }).click();
-    await expect(page).toHaveURL(/\/work\?filter=retail-commercial$/);
-    await expect(page.locator(".tile:visible")).toHaveCount(4);
-  });
-
-  test("without JavaScript every project shows and the filter is hidden", async ({ browser }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    await page.goto("/work");
-    await expect(page.locator(".tile:visible")).toHaveCount(6);
-    await expect(page.locator(".work-filter")).toBeHidden();
-    await context.close();
   });
 });

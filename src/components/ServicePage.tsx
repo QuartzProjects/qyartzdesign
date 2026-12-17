@@ -18,6 +18,7 @@ import { relatedProjects, statusLabels } from "@/lib/projects";
 import { getService, serviceGroups, type Service, type ServiceKey } from "@/lib/services";
 import { consultation, siteUrl } from "@/lib/site";
 import { coverSizes, type Box } from "@/lib/sizes";
+import { workHref } from "@/lib/work-filters";
 
 /** The service's projects, up to three. A cover the hero already shows gives way to the project's next picture. */
 function relatedTiles(service: Service): WorkTile[] {
@@ -190,7 +191,7 @@ export function ServicePage({ service }: { service: Service }) {
             id="work-heading"
             eyebrow="Related work"
             heading={service.workHeading}
-            link={{ href: `/work?filter=${service.key}`, label: "All projects" }}
+            link={{ href: workHref(service.key), label: "All projects" }}
           />
           <WorkGrid items={tiles} columns={3} />
         </section>

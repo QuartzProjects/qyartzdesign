@@ -164,3 +164,14 @@
     align-self: end;
   }
 }
+
+/* The portfolio's wide tiles: two of the three columns, 16:10, from the desktop layout. */
+@media (min-width: 900px) {
+  .tile-grid--3 .tile--wide {
+    grid-column: span 2;
+  }
+
+  .tile-grid--3 .tile--wide .tile__frame {
+    aspect-ratio: 16 / 10;
+  }
+}

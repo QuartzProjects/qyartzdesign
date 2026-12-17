@@ -16,21 +16,27 @@ test.describe("layout holds at every size", () => {
         await page.waitForLoadState("networkidle");
 
         // No sideways scrolling, ever.
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        // Measured against the viewport: on a phone, `innerWidth` grows to fit whatever overflows.
+        const viewport = page.viewportSize()!.width;
+        const overflow = await page.evaluate((vw) => document.documentElement.scrollWidth - vw, viewport);
         expect(overflow, `${route} horizontal overflow`).toBeLessThanOrEqual(0);
 
         // Nothing pokes out of the viewport (text, images, buttons).
-        const offenders = await page.evaluate(() => {
-          const vw = document.documentElement.clientWidth;
+        const offenders = await page.evaluate((viewportWidth) => {
+          const vw = Math.min(document.documentElement.clientWidth, viewportWidth);
           return Array.from(document.querySelectorAll<HTMLElement>("main *, header *, footer *"))
             .filter((el) => {
               if (el.closest("[hidden], .honeypot, .skip-link, .visually-hidden")) return false;
+              // A sideways scroller (the portfolio's filter chips) clips what it holds.
+              for (let a = el.parentElement; a; a = a.parentElement) {
+                if (/auto|scroll/.test(getComputedStyle(a).overflowX)) return false;
+              }
               const r = el.getBoundingClientRect();
               return r.width > 0 && (r.right > vw + 1 || r.left < -1);
             })
             .slice(0, 5)
             .map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
-        });
+        }, viewport);
         expect(offenders, `${route} elements outside viewport`).toEqual([]);
 
         // Exactly one h1, a header and a footer.

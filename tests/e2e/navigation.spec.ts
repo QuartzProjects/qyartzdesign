@@ -129,11 +129,11 @@ test.describe("links and navigation", () => {
 
     // Next/previous run through every project in order, then wrap around.
     const order = [
-      "period-office",
-      "residential-refurbishment",
-      "hostel-coffee-bar",
       "hostel-corridor-bar",
       "boutique-fit-out",
+      "period-office",
+      "hostel-coffee-bar",
+      "residential-refurbishment",
       "tech-accessories-store",
     ];
     for (const slug of order) {
@@ -143,12 +143,12 @@ test.describe("links and navigation", () => {
     }
 
     await page.getByRole("link", { name: /^← Previous/ }).click();
-    await expect(page).toHaveURL(/\/work\/boutique-fit-out$/);
+    await expect(page).toHaveURL(/\/work\/residential-refurbishment$/);
 
     // Project CTA pre-selects the matching project type on the form.
     await page.getByRole("link", { name: "Start a conversation" }).click();
-    await expect(page).toHaveURL(/\/enquire\?type=retail-commercial$/);
-    await expect(page.getByRole("radio", { name: "Retail & Commercial" })).toBeChecked();
+    await expect(page).toHaveURL(/\/enquire\?type=interior-design$/);
+    await expect(page.getByRole("radio", { name: "Interior Design" })).toBeChecked();
   });
 
   test("browser back and forward keep working", async ({ page }) => {

@@ -552,7 +552,12 @@ export function Lightbox({ services }: { services: LightboxService[] }) {
     const prevProject = total > 1 ? getProject(view.sequence[(position - 1 + total) % total]!) : undefined;
     const nextProject = total > 1 ? getProject(view.sequence[(position + 1) % total]!) : undefined;
     const projectServices = services.filter((s) => (project.services as string[]).includes(s.key));
-    const eyebrow = [project.sector, statusLabels[project.status]];
+    const facts = [
+      { term: "Sector", value: project.sector },
+      { term: "Status", value: statusLabels[project.status] },
+      ...(project.location ? [{ term: "Location", value: project.location }] : []),
+      ...(project.year ? [{ term: "Year", value: project.year }] : []),
+    ];
 
     content = (
       <div className="lightbox__frame">
@@ -654,21 +659,20 @@ export function Lightbox({ services }: { services: LightboxService[] }) {
         </div>
 
         <div className="lightbox__panel">
-          <p className="eyebrow lightbox__eyebrow">
-            {eyebrow.map((part, i) => (
-              <span key={part}>
-                {i > 0 && <span aria-hidden="true"> · </span>}
-                {part}
-              </span>
-            ))}
-          </p>
+          <p className="tag tag--inline lightbox__status">{statusLabels[project.status]}</p>
           <h2 id="lightbox-title" className="lightbox__title">
             {project.title}
           </h2>
           <p className="lightbox__summary">{project.summary}</p>
 
           <dl className="lightbox__facts">
-            <div>
+            {facts.map((fact) => (
+              <div key={fact.term}>
+                <dt>{fact.term}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+            <div className="lightbox__facts-wide">
               <dt>Scope</dt>
               <dd>
                 <ul className="lightbox__list">
@@ -679,7 +683,7 @@ export function Lightbox({ services }: { services: LightboxService[] }) {
               </dd>
             </div>
             {projectServices.length > 0 && (
-              <div>
+              <div className="lightbox__facts-wide">
                 <dt>{projectServices.length > 1 ? "Services" : "Service"}</dt>
                 <dd>
                   <ul className="lightbox__list">
@@ -697,7 +701,10 @@ export function Lightbox({ services }: { services: LightboxService[] }) {
           </dl>
 
           <div className="lightbox__actions">
-            <Link className="button button--outline" href={`/enquire?type=${project.services[0]}`}>
+            <Link
+              className="button button--solid"
+              href={`/enquire?type=${project.services[0]}&ref=${encodeURIComponent(project.slug)}`}
+            >
               Start a similar project
             </Link>
             {view.ownPage !== project.slug && (
@@ -705,7 +712,10 @@ export function Lightbox({ services }: { services: LightboxService[] }) {
               // load it properly rather than as a client-side navigation.
               // oxlint-disable-next-line nextjs/no-html-link-for-pages
               <a className="text-link lightbox__page-link" href={`/work/${project.slug}`}>
-                View the project page
+                View full case study{" "}
+                <span className="text-link__arrow" aria-hidden="true">
+                  →
+                </span>
               </a>
             )}
           </div>

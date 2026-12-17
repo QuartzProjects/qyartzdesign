@@ -1,7 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
-
 import { projectMeta, statusLabels, type Project } from "@/lib/projects";
 import { coverSizes, type Box } from "@/lib/sizes";
 
@@ -37,14 +35,11 @@ export function ProjectTile({
   hidden?: boolean;
   className?: string;
 }) {
+  const classes = ["tile", className].filter(Boolean).join(" ");
   const picture = project.gallery[image] ?? project.gallery[0]!;
   const Heading = `h${headingLevel}` as const;
   return (
-    <li
-      className={className ? `tile ${className}` : "tile"}
-      hidden={hidden || undefined}
-      style={{ "--vt-name": `work-${project.slug}-${image}` } as CSSProperties}
-    >
+    <li className={classes} hidden={hidden || undefined}>
       <Link
         href={`/work/${project.slug}`}
         className="tile__link"

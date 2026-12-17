@@ -1,6 +1,5 @@
 import { ProjectTile } from "@/components/ProjectTile";
 import type { Project } from "@/lib/projects";
-import type { ServiceKey } from "@/lib/services";
 import type { Box } from "@/lib/sizes";
 
 export type WorkTile = {
@@ -25,6 +24,13 @@ const boxes: Record<3 | 4, Box[]> = {
   ],
 };
 
+/** A wide tile: two of three columns at 16:10 from 900px, an ordinary tile below that. */
+const wideBoxes: Box[] = [
+  { query: "(min-width: 1440px)", width: 846, unit: "px", ratio: 16 / 10 },
+  { query: "(min-width: 900px)", width: 60, unit: "vw", ratio: 16 / 10 },
+  ...boxes[3].slice(2),
+];
+
 /**
  * A plain grid of project tiles (see ProjectTile), one lightbox group. The portfolio, the
  * service pages' related work and the case study's next projects use it.
@@ -34,33 +40,41 @@ export function WorkGrid({
   headingLevel = 3,
   columns = 3,
   summary = false,
-  filter = null,
+  wide = false,
+  visible,
   preloadFirst = false,
 }: {
   items: (Project | WorkTile)[];
   headingLevel?: 2 | 3;
   columns?: 3 | 4;
   summary?: boolean;
-  /** Hides the tiles that don't belong to this service (the portfolio filter). */
-  filter?: ServiceKey | null;
+  /** Lets projects marked `wide` span two columns (three-column grids only). */
+  wide?: boolean;
+  /** Hides the tiles this returns false for (the portfolio filter). Wide tiles stay narrow then. */
+  visible?: (project: Project) => boolean;
   /** For a grid at the top of the page, where the first tile is the largest thing in view on a phone. */
   preloadFirst?: boolean;
 }) {
   const tiles = items.map((item) => ("project" in item ? item : { project: item }));
+  const spanning = wide && columns === 3 && !visible;
   return (
     <ul className={`tile-grid tile-grid--${columns}`} data-lightbox-group="">
-      {tiles.map(({ project, image = 0 }, index) => (
-        <ProjectTile
-          key={`${project.slug}-${image}`}
-          project={project}
-          image={image}
-          boxes={boxes[columns]}
-          headingLevel={headingLevel}
-          summary={summary}
-          preload={preloadFirst && index === 0}
-          hidden={filter ? !project.services.includes(filter) : undefined}
-        />
-      ))}
+      {tiles.map(({ project, image = 0 }, index) => {
+        const isWide = spanning && !!project.wide;
+        return (
+          <ProjectTile
+            key={`${project.slug}-${image}`}
+            project={project}
+            image={image}
+            boxes={isWide ? wideBoxes : boxes[columns]}
+            headingLevel={headingLevel}
+            summary={summary}
+            preload={preloadFirst && index === 0}
+            hidden={visible ? !visible(project) : undefined}
+            className={isWide ? "tile--wide" : undefined}
+          />
+        );
+      })}
     </ul>
   );
 }

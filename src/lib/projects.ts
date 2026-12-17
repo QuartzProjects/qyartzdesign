@@ -43,7 +43,10 @@ export type Project = {
   outcome?: string;
   /** Shown in "Selected work" on the home page, in the order of this list. */
   featured?: boolean;
-  /** A wide (two-column, 16:10) tile in the portfolio grid. */
+  /**
+   * A wide (two-column, 16:10) tile in the portfolio grid, for landscape pictures. The
+   * portfolio has three columns: keep the wide tiles placed so every row fills.
+   */
   wide?: boolean;
 };
 
@@ -63,6 +66,7 @@ export const projects: Project[] = [
     status: "completed",
     sector: "Retail",
     featured: true,
+    wide: true,
     services: ["retail-commercial"],
     gallery: [
       {
@@ -73,23 +77,6 @@ export const projects: Project[] = [
     summary:
       "A calm, gallery-like shop floor. Warm walnut joinery and slim black display frames line the walls, a polished stone floor runs the full length, and tracked lighting keeps attention on the product.",
     scope: ["Space planning", "Joinery design", "Lighting layout", "Photoreal 3D"],
-  },
-  {
-    slug: "tech-accessories-store",
-    title: "Tech Accessories Store",
-    status: "completed",
-    sector: "Retail",
-    featured: true,
-    services: ["retail-commercial"],
-    gallery: [
-      {
-        src: techAccessoriesStore,
-        alt: "A brightly lit phone accessories shop with dense colourful wall displays, bold graphics and a central customisation counter on a timber floor.",
-      },
-    ],
-    summary:
-      "A high-energy store built around a while-you-wait case customisation counter. Dense wall merchandising, bold graphics and a clear route through the shop make a small footprint work hard.",
-    scope: ["Retail layout", "Fixture design", "Brand graphics integration", "3D visualisation"],
   },
   {
     slug: "period-office",
@@ -107,24 +94,6 @@ export const projects: Project[] = [
     summary:
       "A period room turned into a working office. The cornicing, fireplace and chandelier stay; herringbone floors, deep grey panelling and simple timber desks make it a place to work.",
     scope: ["Heritage-sensitive refurbishment", "Furniture & finishes", "Lighting"],
-  },
-  {
-    slug: "residential-refurbishment",
-    title: "Residential Refurbishment",
-    status: "completed",
-    sector: "Residential",
-    featured: true,
-    wide: true,
-    services: ["interior-design"],
-    gallery: [
-      {
-        src: residentialRefurbishment,
-        alt: "A light bedroom with sage green panelling, an oak herringbone floor, a white bed with a green throw and a tall window.",
-      },
-    ],
-    summary:
-      "A light, quiet bedroom. Sage panelling, an oak herringbone floor and soft layered textiles, with a full-height window bringing in the morning.",
-    scope: ["Layout & joinery", "Materials & finishes", "Styling"],
   },
   {
     slug: "hostel-coffee-bar",
@@ -149,6 +118,42 @@ export const projects: Project[] = [
     summary:
       "A guest coffee bar for a London hostel, visualised before a single fixing went in. Fluted walnut counters on brass plinths, a veined marble top and reeded glass clerestories, lit by opal pendants and warm lines of light beneath the shelves and stair treads.",
     scope: ["Photoreal 3D visualisation", "Counter & joinery design", "Lighting concept", "Material palette"],
+  },
+  {
+    slug: "residential-refurbishment",
+    title: "Residential Refurbishment",
+    status: "completed",
+    sector: "Residential",
+    featured: true,
+    wide: true,
+    services: ["interior-design"],
+    gallery: [
+      {
+        src: residentialRefurbishment,
+        alt: "A light bedroom with sage green panelling, an oak herringbone floor, a white bed with a green throw and a tall window.",
+      },
+    ],
+    summary:
+      "A light, quiet bedroom. Sage panelling, an oak herringbone floor and soft layered textiles, with a full-height window bringing in the morning.",
+    scope: ["Layout & joinery", "Materials & finishes", "Styling"],
+  },
+  {
+    slug: "tech-accessories-store",
+    title: "Tech Accessories Store",
+    status: "completed",
+    sector: "Retail",
+    featured: true,
+    wide: true,
+    services: ["retail-commercial"],
+    gallery: [
+      {
+        src: techAccessoriesStore,
+        alt: "A brightly lit phone accessories shop with dense colourful wall displays, bold graphics and a central customisation counter on a timber floor.",
+      },
+    ],
+    summary:
+      "A high-energy store built around a while-you-wait case customisation counter. Dense wall merchandising, bold graphics and a clear route through the shop make a small footprint work hard.",
+    scope: ["Retail layout", "Fixture design", "Brand graphics integration", "3D visualisation"],
   },
   {
     slug: "hostel-corridor-bar",
