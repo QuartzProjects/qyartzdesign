@@ -25,6 +25,9 @@ import { isProductionDeployment } from "./site";
  *
  * The build fails with the file name if a post is missing something.
  *
+ * A Markdown quote (a paragraph starting with "> ") is set as a pull quote: use it for a
+ * line lifted from the article, or for someone's words with a <cite> after them.
+ *
  * The Journal stays out of the navigation, footer and sitemap, and /journal is a 404, until
  * at least one post is published (draft: false). Posts in content/journal/_drafts are never
  * built: they are the placeholder articles, kept for reference. `npm run test:e2e:journal`
