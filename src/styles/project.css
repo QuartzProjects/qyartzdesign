@@ -305,6 +305,11 @@
   aspect-ratio: 4 / 5;
 }
 
+/* Panoramas keep their width on phones too. */
+.case-gallery__item.is-panorama .case-gallery__frame {
+  aspect-ratio: 16 / 9;
+}
+
 @media (min-width: 600px) {
   .case-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));

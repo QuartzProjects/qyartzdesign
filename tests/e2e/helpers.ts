@@ -53,6 +53,13 @@ const allRoutes = [
   "/work/residential-refurbishment",
   "/work/hostel-coffee-bar",
   "/work/hostel-corridor-bar",
+  "/work/courtyard-garden",
+  "/work/open-plan-living",
+  "/work/the-apartment",
+  "/work/terrace-garden",
+  "/work/the-majlis",
+  "/work/the-main-suite",
+  "/work/bathrooms",
   "/privacy",
   "/accessibility",
 ];

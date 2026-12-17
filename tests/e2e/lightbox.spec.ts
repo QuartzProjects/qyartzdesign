@@ -84,9 +84,9 @@ test.describe("project lightbox", () => {
 
     // Past the last picture, on to the next project in the grid.
     await page.keyboard.press("ArrowRight");
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Hostel Corridor Bar");
-    await expect(page).toHaveURL(/\/work\/hostel-corridor-bar$/);
-    await expect(page).toHaveTitle(/^Hostel Corridor Bar · /);
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Courtyard Garden");
+    await expect(page).toHaveURL(/\/work\/courtyard-garden$/);
+    await expect(page).toHaveTitle(/^Courtyard Garden · /);
     await page.keyboard.press("ArrowLeft");
     await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Hostel Coffee Bar");
     await expect(current).toHaveAccessibleName("Image 3 of 3");
@@ -97,12 +97,14 @@ test.describe("project lightbox", () => {
     await expect(current).toHaveAccessibleName("Image 2 of 3");
 
     // The project pager follows the grid's order, and wraps: the 3D page shows three projects.
-    await expect(dialog.locator(".lightbox__count")).toContainText("01");
+    await expect(dialog.locator(".lightbox__count")).toContainText("02");
     await dialog.getByRole("button", { name: /Next project/ }).click();
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Hostel Corridor Bar");
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Courtyard Garden");
+    await dialog.getByRole("button", { name: /Next project/ }).click();
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Terrace Garden");
     await dialog.getByRole("button", { name: /Previous project/ }).click();
     await dialog.getByRole("button", { name: /Previous project/ }).click();
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Tech Accessories Store");
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Hostel Coffee Bar");
 
     // One history entry however far you browse: Back closes the box.
     await page.goBack();
@@ -318,7 +320,7 @@ test.describe("project lightbox, with motion", () => {
     // Quick filter changes interrupt each other's cross-fade; the last one wins.
     const filter = page.getByRole("navigation", { name: "Filter projects" });
     for (const name of [/^3D/, /^Residential/, /^Retail/, /^All/, /^3D/]) await filter.getByRole("link", { name }).click();
-    await expect(page.locator(".tile:visible")).toHaveCount(2);
+    await expect(page.locator(".tile:visible")).toHaveCount(9);
     await expect(page.locator("[data-filtering]")).toHaveCount(0);
     expect(errors).toEqual([]);
   });

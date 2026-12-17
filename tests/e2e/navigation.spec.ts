@@ -137,6 +137,13 @@ test.describe("links and navigation", () => {
     // "Next project" runs through every project in order, then wraps around.
     const order = [
       "hostel-corridor-bar",
+      "courtyard-garden",
+      "open-plan-living",
+      "the-apartment",
+      "terrace-garden",
+      "the-majlis",
+      "the-main-suite",
+      "bathrooms",
       "boutique-fit-out",
       "period-office",
       "hostel-coffee-bar",
@@ -281,5 +288,22 @@ test.describe("case study", () => {
     await page.goto("/work/period-office");
     await expect(page.locator(".case-gallery")).toHaveCount(0);
     await expect(page.locator(".case-hero__hint")).toHaveText("View larger");
+  });
+
+  test("panoramas take a full row of the gallery; the pictures between them pair up", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/work/terrace-garden");
+    await expect(page.locator(".case-hero__hint")).toHaveText("View all 8 images");
+    const items = page.locator(".case-gallery__item");
+    const slots = await items.evaluateAll((els) =>
+      els.map((el) => el.className.match(/--(large|small|solo)/)![1] + (el.classList.contains("is-panorama") ? " panorama" : "")),
+    );
+    expect(slots).toEqual(["large", "small", "solo panorama", "small", "large", "solo panorama", "solo"]);
+    const gallery = (await page.locator(".case-gallery").boundingBox())!;
+    for (const index of [2, 5]) {
+      const box = (await items.nth(index).boundingBox())!;
+      expect(box.width, `picture ${index + 1}`).toBeCloseTo(gallery.width, 0);
+      expect(box.width / box.height, `picture ${index + 1}`).toBeCloseTo(16 / 9, 1);
+    }
   });
 });

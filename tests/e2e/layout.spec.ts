@@ -13,7 +13,16 @@ test.describe("layout holds at every size", () => {
         expect(res?.status(), route).toBe(200);
         await page.evaluate(() => document.fonts.ready);
         await scrollThrough(page);
-        await page.waitForLoadState("networkidle");
+        // networkidle was already reached on arrival, so waiting for it again returns at once;
+        // wait instead for the pictures the scroll set loading (a cold optimiser takes ~1s each).
+        await page.waitForFunction(
+          () =>
+            Array.from(document.images)
+              .filter((img) => !img.closest("[hidden], details:not([open]) > :not(summary)"))
+              .every((img) => img.complete),
+          null,
+          { timeout: 20_000 },
+        );
 
         // No sideways scrolling, ever.
         // Measured against the viewport: on a phone, `innerWidth` grows to fit whatever overflows.

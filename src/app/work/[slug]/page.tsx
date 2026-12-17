@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const isPortrait = (picture: ProjectImage) => picture.src.height > picture.src.width;
+const isPanorama = (picture: ProjectImage) => picture.src.width / picture.src.height > 1.6;
 const ratioOf = (picture: ProjectImage) => picture.src.width / picture.src.height;
 
 /*
@@ -63,6 +64,8 @@ function heroBoxes(picture: ProjectImage): Box[] {
  * The gallery: the pictures after the cover, over twelve columns. They go in pairs, a large
  * square crop beside a smaller 4:5 one, mirrored on each row; one left over gets a row of
  * its own (16:9 across the frame if landscape, 4:5 over the middle six columns if not).
+ * A panorama (wider than 16:10) always gets its own row, so its sides are never cropped
+ * away; the pictures between panoramas pair up as above.
  */
 type Slot = "large" | "small" | "solo";
 
@@ -77,17 +80,37 @@ function galleryBoxes(slot: Slot, picture: ProjectImage): Box[] {
     { query: "(min-width: 1440px)", width: px, unit: "px", ratio },
     { query: "(min-width: 900px)", width: vw, unit: "vw", ratio },
     { query: "(min-width: 600px)", width: slot === "solo" ? 92 : 45, unit: "vw", ratio: slot === "solo" ? ratio : 4 / 5 },
-    { query: "", width: 90, unit: "vw", ratio: isPortrait(picture) ? 4 / 5 : 4 / 3 },
+    { query: "", width: 90, unit: "vw", ratio: isPortrait(picture) ? 4 / 5 : isPanorama(picture) ? 16 / 9 : 4 / 3 },
   ];
 }
 
-function gallerySlots(count: number): Slot[] {
-  return Array.from({ length: count }, (_, i) => {
-    if (i === count - 1 && count % 2 === 1) return "solo";
-    const row = Math.floor(i / 2);
-    const first = i % 2 === 0;
-    return first === (row % 2 === 0) ? "large" : "small";
+function gallerySlots(pictures: ProjectImage[]): Slot[] {
+  const slots: Slot[] = [];
+  // Pairs alternate which side the large picture is on; rows of one picture don't count.
+  let row = 0;
+  let run: number[] = [];
+  const flush = () => {
+    run.forEach((index, k) => {
+      if (k === run.length - 1 && run.length % 2 === 1) {
+        slots[index] = "solo";
+        return;
+      }
+      const first = k % 2 === 0;
+      slots[index] = first === (row % 2 === 0) ? "large" : "small";
+      if (!first) row++;
+    });
+    run = [];
+  };
+  pictures.forEach((picture, index) => {
+    if (isPanorama(picture)) {
+      flush();
+      slots[index] = "solo";
+    } else {
+      run.push(index);
+    }
   });
+  flush();
+  return slots;
 }
 
 /** A case-study narrative block, shown only once the studio has written it. */
@@ -147,7 +170,7 @@ export default async function ProjectPage({ params }: Props) {
   const hero = cover(project);
   const heroPortrait = isPortrait(hero);
   const rest = project.gallery.slice(1);
-  const slots = gallerySlots(rest.length);
+  const slots = gallerySlots(rest);
   const projectServices = services.filter((s) => project.services.includes(s.key));
   const nextCover = cover(next);
 
@@ -263,7 +286,7 @@ export default async function ProjectPage({ params }: Props) {
           <ul className="case-gallery wrap-wide" aria-label="More pictures of this project">
             {rest.map((picture, i) => {
               const slot = slots[i]!;
-              const portraitClass = isPortrait(picture) ? " is-portrait" : "";
+              const portraitClass = isPortrait(picture) ? " is-portrait" : isPanorama(picture) ? " is-panorama" : "";
               return (
                 <li key={picture.src.src} className={`case-gallery__item case-gallery__item--${slot}${portraitClass}`}>
                   <a

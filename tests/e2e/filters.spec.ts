@@ -21,30 +21,30 @@ test.describe("portfolio filter", () => {
       links.map((a) => a.textContent?.replace(/(\d+),/, " $1 ·").trim()),
     );
     expect(names).toEqual([
-      "All 6 · 6 projects",
-      "Residential 1 · 1 project",
+      "All 13 · 13 projects",
+      "Residential 8 · 8 projects",
       "Retail 2 · 2 projects",
       "Hospitality 2 · 2 projects",
       "Workplace 1 · 1 project",
-      "3D visualisation 2 · 2 projects",
+      "3D visualisation 9 · 9 projects",
     ]);
     await expect(chip(page, /^Retail\s*, 2 projects$/)).toHaveAttribute("href", "/work?filter=retail");
     await expect(chip(page, /^All/)).toHaveAttribute("aria-current", "true");
-    await expect(count(page)).toHaveText("6 projects");
+    await expect(count(page)).toHaveText("13 projects");
     await expect(count(page)).toHaveAttribute("aria-live", "polite");
   });
 
   test("a chip filters in place, keeps the view in the address, and announces the count", async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto("/work");
-    await expect(tiles(page)).toHaveCount(6);
+    await expect(tiles(page)).toHaveCount(13);
 
     await chip(page, /^3D/).click();
     await expect(page).toHaveURL(/\/work\?filter=3d-visualisation$/);
-    await expect(tiles(page)).toHaveCount(2);
+    await expect(tiles(page)).toHaveCount(9);
     await expect(chip(page, /^3D/)).toHaveAttribute("aria-current", "true");
     await expect(chip(page, /^All/)).not.toHaveAttribute("aria-current");
-    await expect(count(page)).toHaveText("2 projects · 3D visualisation");
+    await expect(count(page)).toHaveText("9 projects · 3D visualisation");
     for (const label of await page.locator(".tile:visible .tile__meta").allInnerTexts()) {
       expect(label.toLowerCase()).toContain("3d visualisation");
     }
@@ -64,8 +64,8 @@ test.describe("portfolio filter", () => {
 
     await chip(page, /^All/).click();
     await expect(page).toHaveURL(/\/work$/);
-    await expect(tiles(page)).toHaveCount(6);
-    await expect(count(page)).toHaveText("6 projects");
+    await expect(tiles(page)).toHaveCount(13);
+    await expect(count(page)).toHaveText("13 projects");
     expect(errors).toEqual([]);
   });
 
@@ -86,14 +86,14 @@ test.describe("portfolio filter", () => {
 
   test("old service-named filters map to today's sectors", async ({ page }) => {
     const cases: [string, RegExp, number][] = [
-      ["3d-design", /\/work\?filter=3d-visualisation$/, 2],
-      ["interior-design", /\/work\?filter=residential$/, 1],
+      ["3d-design", /\/work\?filter=3d-visualisation$/, 9],
+      ["interior-design", /\/work\?filter=residential$/, 8],
       ["retail-commercial", /\/work\?filter=retail$/, 2],
       ["commercial-fit-out", /\/work\?filter=retail$/, 2],
-      ["residential-build", /\/work\?filter=residential$/, 1],
+      ["residential-build", /\/work\?filter=residential$/, 8],
       // No sector to map to, and anything unknown: everything, at the plain address.
-      ["ffe-specification", /\/work$/, 6],
-      ["nonsense", /\/work$/, 6],
+      ["ffe-specification", /\/work$/, 13],
+      ["nonsense", /\/work$/, 13],
     ];
     for (const [value, url, shown] of cases) {
       await page.goto(`/work?filter=${value}`);
@@ -117,9 +117,9 @@ test.describe("portfolio filter", () => {
     ]);
     await popup.waitForLoadState();
     await expect(popup).toHaveURL(/\/work\?filter=residential$/);
-    await expect(tiles(popup)).toHaveCount(1);
+    await expect(tiles(popup)).toHaveCount(8);
     await expect(page).toHaveURL(/\/work$/);
-    await expect(tiles(page)).toHaveCount(6);
+    await expect(tiles(page)).toHaveCount(13);
   });
 
   test("on the desktop layout the landscape tiles run wide, but not in a filtered view", async ({ page }) => {
@@ -142,7 +142,7 @@ test.describe("portfolio filter", () => {
     expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     await chip(page, /^3D/).scrollIntoViewIfNeeded();
     await chip(page, /^3D/).tap();
-    await expect(tiles(page)).toHaveCount(2);
+    await expect(tiles(page)).toHaveCount(9);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport);
   });
 
@@ -150,7 +150,7 @@ test.describe("portfolio filter", () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/work");
-    await expect(tiles(page)).toHaveCount(6);
+    await expect(tiles(page)).toHaveCount(13);
     await chip(page, /^Retail/).click();
     await expect(page).toHaveURL(/\/work\?filter=retail$/);
     await expect(tiles(page)).toHaveCount(2);
@@ -158,12 +158,26 @@ test.describe("portfolio filter", () => {
     await expect(count(page)).toHaveText("2 projects · Retail");
 
     await page.goto("/work?filter=3d-design");
-    await expect(tiles(page)).toHaveCount(2);
+    await expect(tiles(page)).toHaveCount(9);
     await expect(chip(page, /^3D/)).toHaveAttribute("aria-current", "true");
 
     await page.goto("/work?filter=nonsense");
-    await expect(tiles(page)).toHaveCount(6);
+    await expect(tiles(page)).toHaveCount(13);
     await context.close();
+  });
+
+  test("the router's own requests for a filtered view reach /work, not the prerendered view", async ({ request }) => {
+    // A link to /work?filter=… clicked before /work was prefetched makes the router ask for
+    // /work's page segment with the filter in the address. Sent to the prerendered view, which
+    // has no such segment, it was a 404 and the page came up empty.
+    for (const filter of ["retail", "3d-design"]) {
+      const res = await request.get(`/work?filter=${filter}&_rsc=test`, {
+        headers: { rsc: "1", "next-router-prefetch": "1", "next-router-segment-prefetch": "/work/__PAGE__", "next-url": "/retail-commercial" },
+      });
+      // (Next redirects the made-up _rsc value to the real one first.)
+      expect(res.status(), filter).toBe(200);
+      expect(res.headers()["content-type"], filter).toContain("text/x-component");
+    }
   });
 
   test("the prerendered views are not addresses of their own", async ({ request }) => {

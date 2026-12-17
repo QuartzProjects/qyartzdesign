@@ -117,7 +117,7 @@ export const services: Service[] = [
         text: "Show homes and rentals finished to a clear specification that is simple to build from.",
       },
     ],
-    relatedProjects: ["residential-refurbishment", "period-office", "hostel-corridor-bar"],
+    relatedProjects: ["the-apartment", "residential-refurbishment", "the-main-suite"],
     included: [
       {
         title: "Space planning",
@@ -304,7 +304,7 @@ export const services: Service[] = [
         text: "Photoreal renders of your own designs, modelled from your drawings.",
       },
     ],
-    relatedProjects: ["hostel-coffee-bar", "hostel-corridor-bar", "tech-accessories-store"],
+    relatedProjects: ["terrace-garden", "hostel-coffee-bar", "courtyard-garden"],
     included: [
       {
         title: "Photoreal renders",
