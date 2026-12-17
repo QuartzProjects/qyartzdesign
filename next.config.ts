@@ -48,6 +48,12 @@ const nextConfig: NextConfig = {
           ...(isProduction ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
         ],
       },
+      {
+        // The prebuilt hero files (scripts/hero-images.mjs) are named by a hash of their
+        // contents, so a changed picture gets a new name and browsers can keep these for good.
+        source: "/media/hero/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
     ];
   },
 };

@@ -126,7 +126,7 @@ export default async function ProjectPage({ params }: Props) {
             <div>
               <dt>{projectServices.length > 1 ? "Services" : "Service"}</dt>
               <dd>
-                <ul>
+                <ul className="facts__links">
                   {projectServices.map((s) => (
                     <li key={s.key}>
                       <Link href={s.href}>{s.title}</Link>

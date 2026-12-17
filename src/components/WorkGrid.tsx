@@ -46,6 +46,7 @@ export function WorkGrid({
   columns = 4,
   showLabel = false,
   filter = null,
+  preloadFirst = false,
 }: {
   items: (Project | WorkTile)[];
   headingLevel?: 2 | 3;
@@ -53,12 +54,14 @@ export function WorkGrid({
   showLabel?: boolean;
   /** Hides the tiles that don't belong to this service (the portfolio filter). */
   filter?: ServiceKey | null;
+  /** For a grid at the top of the page, where the first tile is the largest thing in view on a phone. */
+  preloadFirst?: boolean;
 }) {
   const Heading = `h${headingLevel}` as const;
   const tiles = items.map((item) => ("project" in item ? item : { project: item }));
   return (
     <ul className={`work-grid${columns === 3 ? " work-grid--3" : ""}`} data-lightbox-group="">
-      {tiles.map(({ project, image = 0 }) => {
+      {tiles.map(({ project, image = 0 }, index) => {
         const picture = project.gallery[image] ?? project.gallery[0]!;
         const pictures = project.gallery.length;
         return (
@@ -76,7 +79,15 @@ export function WorkGrid({
               data-lightbox-image={image}
             >
               <span className="work-card__media" data-lightbox-media="">
-                <Image src={picture.src} alt={picture.alt} fill placeholder="blur" sizes={tileSizes(columns, picture)} />
+                <Image
+                  src={picture.src}
+                  alt={picture.alt}
+                  fill
+                  placeholder="blur"
+                  preload={preloadFirst && index === 0}
+                  fetchPriority={preloadFirst && index === 0 ? "high" : undefined}
+                  sizes={tileSizes(columns, picture)}
+                />
               </span>
               {pictures > 1 && <span className="work-card__count">{pictures} images</span>}
               <span className="work-card__caption">

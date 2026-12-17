@@ -126,18 +126,71 @@ test.describe("SEO, sharing and headers", () => {
 
   test("images are served responsively in modern formats", async ({ page }) => {
     await page.goto("/");
-    const hero = page.locator(".hero__media img");
-    await expect(hero).toHaveAttribute("srcset", /w,/);
-    await expect(hero).toHaveAttribute("fetchpriority", "high");
-    await expect(hero).toHaveAttribute("loading", "eager");
     const lazy = await page.locator(".work-card img").first().getAttribute("loading");
     expect(lazy).toBe("lazy");
-    const type = await page.evaluate(async () => {
-      const img = document.querySelector<HTMLImageElement>(".hero__media img")!;
+    const card = page.locator(".work-card img").first();
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveAttribute("srcset", /w,/);
+    const type = await card.evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
       const res = await fetch(img.currentSrc, { headers: { Accept: "image/avif,image/webp,*/*" } });
       return res.headers.get("content-type");
     });
     expect(type).toMatch(/avif|webp/);
+
+    // On the portfolio the first tile is the largest thing in view on a phone, so it loads first.
+    await page.goto("/work");
+    const tiles = page.locator(".work-card img");
+    await expect(tiles.first()).toHaveAttribute("fetchpriority", "high");
+    expect(await tiles.first().getAttribute("loading")).not.toBe("lazy");
+    await expect(tiles.nth(1)).toHaveAttribute("loading", "lazy");
+  });
+
+  test("the home hero is prebuilt, preloaded and painted at once", async ({ page, request }) => {
+    await page.goto("/");
+    const hero = page.locator(".hero__media img");
+    await expect(hero).toHaveAttribute("fetchpriority", "high");
+    await expect(hero).toHaveAttribute("loading", "eager");
+
+    // AVIF first, then WebP, both with the same sizes and widths.
+    const sources = page.locator(".hero__media picture source");
+    await expect(sources).toHaveCount(2);
+    await expect(sources.nth(0)).toHaveAttribute("type", "image/avif");
+    await expect(sources.nth(1)).toHaveAttribute("type", "image/webp");
+    const avifSet = (await sources.nth(0).getAttribute("srcset"))!;
+    expect(avifSet).toMatch(/^\/media\/hero\/hero-[0-9a-f]{10}-480\.avif 480w, /);
+
+    // One preload for the hero, at high priority, matching what the page will pick.
+    const preloads = page.locator('head link[rel="preload"][as="image"]');
+    const heroPreload = page.locator('head link[rel="preload"][as="image"][type="image/avif"]');
+    await expect(heroPreload).toHaveCount(1);
+    await expect(heroPreload).toHaveAttribute("fetchpriority", "high");
+    await expect(heroPreload).toHaveAttribute("imagesrcset", avifSet);
+    await expect(heroPreload).toHaveAttribute("imagesizes", (await sources.nth(0).getAttribute("sizes"))!);
+    const preloaded = await preloads.evaluateAll((links) => links.map((l) => l.getAttribute("imagesrcset") ?? l.getAttribute("href")));
+    expect(preloaded.filter((href) => href?.includes("hero")), "no second copy of the hero is preloaded").toHaveLength(1);
+
+    // Painted as soon as it arrives: no placeholder, nothing faded in, and it fills its frame.
+    const state = await hero.evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      const style = getComputedStyle(img);
+      const frame = img.parentElement!.parentElement!.getBoundingClientRect();
+      const box = img.getBoundingClientRect();
+      return {
+        src: new URL(img.currentSrc).pathname,
+        background: style.backgroundImage,
+        opacity: style.opacity,
+        animations: img.getAnimations().length,
+        fills: Math.round(box.width) === Math.round(frame.width) && Math.round(box.height) === Math.round(frame.height),
+      };
+    });
+    expect(state.src).toMatch(/^\/media\/hero\/hero-[0-9a-f]{10}-\d+\.avif$/);
+    expect(state).toMatchObject({ background: "none", opacity: "1", animations: 0, fills: true });
+
+    const file = await request.get(state.src);
+    expect(file.status()).toBe(200);
+    expect(file.headers()["content-type"]).toBe("image/avif");
+    expect(file.headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
   });
 
   test("drafts are published only where they can be reviewed", async ({ page, request }) => {

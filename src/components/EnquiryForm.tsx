@@ -244,12 +244,7 @@ export function EnquiryForm({ defaultType = "" }: { defaultType?: string }) {
         <p aria-live="polite" className="field-hint">
           {copied ? "Copied to your clipboard." : ""}
         </p>
-        <button
-          type="button"
-          className="text-link link-button"
-          style={{ marginTop: 8 }}
-          onClick={() => setStatus({ kind: "idle" })}
-        >
+        <button type="button" className="text-link link-button" onClick={() => setStatus({ kind: "idle" })}>
           Edit your enquiry
         </button>
       </div>

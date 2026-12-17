@@ -116,12 +116,32 @@ npm run dev          # http://localhost:3000
 npm run build && npm start
 ```
 
+## Speed and accessibility
+
+- **Home page hero.** It is the largest thing on the home page, so it sets the page's
+  load time (LCP). `npm run build` and `npm run dev` first run `scripts/hero-images.mjs`,
+  which turns `src/assets/hero-bar-dining.jpg` into AVIF and WebP files in
+  `public/media/hero/` (not committed). The page preloads the right size and shows it
+  as soon as it arrives, with no placeholder or fade. These are plain static files, so
+  the first visitor after a deploy never waits for an image to be encoded. To change
+  the hero, replace that JPEG and rebuild.
+- **Other pictures** go through `next/image`. The first picture on each page is
+  preloaded; the rest load as they come into view.
+- **Tap targets.** Every link, button and field is at least 44×44px.
+  `tests/e2e/tap-targets.spec.ts` checks this on every page, in the menus and in each
+  state of the enquiry form, on a phone and a desktop. Links inside a sentence get
+  their extra height from invisible padding, so the text doesn't move (see "Tap
+  targets" in `src/app/globals.css`).
+- **Motion.** Nothing moves as you scroll. With "reduce motion" switched on, the menus
+  and the portfolio filter change at once, and the lightbox only fades.
+
 ## Tests
 
 ```bash
 npm run build
 npm run test:e2e                     # Playwright: layout, navigation, menu, portfolio, lightbox,
-                                     # journal, form, API, a11y, SEO, motion (as a preview build)
+                                     # journal, form, API, a11y, tap targets, SEO, motion
+                                     # (as a preview build)
 npm run test:e2e:production          # rebuilds as the live site and checks indexing, robots and drafts
 node scripts/load-test.mjs http://localhost:3000 20 50   # 20s at 50 concurrent users
 ```

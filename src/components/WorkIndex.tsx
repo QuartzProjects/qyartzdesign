@@ -92,7 +92,7 @@ export function WorkIndex({ filters }: { filters: WorkFilter[] }) {
         {announcement}
       </p>
       <div ref={gridRef}>
-        <WorkGrid items={projects} columns={3} showLabel filter={filter?.key ?? null} />
+        <WorkGrid items={projects} columns={3} showLabel filter={filter?.key ?? null} preloadFirst />
       </div>
     </>
   );
