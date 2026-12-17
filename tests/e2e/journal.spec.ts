@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { journalPosts, trackErrors } from "./helpers";
+import { journalMode, journalPosts, trackErrors } from "./helpers";
 
 type ArticleLd = {
   "@type": string;
@@ -23,7 +23,33 @@ async function article(page: Page): Promise<ArticleLd> {
   throw new Error("no Article structured data");
 }
 
-test.describe("journal", () => {
+test.describe("journal while no post is published", () => {
+  test.skip(journalMode, "the template build includes the placeholder posts");
+
+  test("is a 404 and is linked from nowhere", async ({ page, request }) => {
+    expect((await request.get("/journal")).status()).toBe(404);
+    for (const path of journalPosts) expect((await request.get(path)).status(), path).toBe(404);
+    expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/journal");
+
+    for (const path of ["/", "/work", "/studio", "/enquire"]) {
+      await page.goto(path);
+      await expect(page.locator('a[href^="/journal"]'), path).toHaveCount(0);
+    }
+  });
+
+  test("is not in the phone menu @mobile", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menu" }).tap();
+    const dialog = page.getByRole("dialog", { name: "Site menu" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('a[href^="/journal"]')).toHaveCount(0);
+  });
+});
+
+/** The article template, tested against the placeholder posts: `npm run test:e2e:journal`. */
+test.describe("journal articles", () => {
+  test.skip(!journalMode, "run with npm run test:e2e:journal");
+
   test("lists the posts newest first with date, reading time and a draft label", async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto("/journal");

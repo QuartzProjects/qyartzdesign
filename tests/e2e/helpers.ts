@@ -2,22 +2,31 @@ import type { Page } from "@playwright/test";
 
 export const servicePaths = ["/interior-design", "/retail-commercial", "/3d-design"];
 
-/** The seed journal posts, newest first. All three are drafts awaiting the client's review. */
-export const journalPosts = [
-  "/journal/see-it-before-you-build-it",
-  "/journal/updating-a-london-period-home",
-  "/journal/planning-a-shop-fit-out-in-london",
-];
-
-/** Shown on previews and local builds, but noindex and left out of the sitemap. */
-export const draftRoutes = [...journalPosts];
-
 /**
  * The suite normally runs against a local build, which behaves like a preview: drafts
  * show and nothing is indexed. `npm run test:e2e:production` builds as the live site
  * and sets SITE_MODE=production to check that side instead.
  */
 export const productionMode = process.env.SITE_MODE === "production";
+
+/**
+ * `npm run test:e2e:journal` builds with the placeholder posts in content/journal/_drafts
+ * (as drafts) to test the article template. Normal builds have no posts: the Journal is hidden.
+ */
+export const journalMode = process.env.SITE_MODE === "journal";
+
+/** The placeholder posts, newest first, built only in journal mode. */
+export const journalPosts = [
+  "/journal/see-it-before-you-build-it",
+  "/journal/updating-a-london-period-home",
+  "/journal/planning-a-shop-fit-out-in-london",
+];
+
+/**
+ * Shown on previews and local builds, but noindex and left out of the sitemap. With only
+ * drafts to list, the Journal index is left out of the sitemap too.
+ */
+export const draftRoutes = journalMode ? ["/journal", ...journalPosts] : [];
 
 /** Where canonical links, the sitemap and share cards should point. */
 export const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://designbyquartz.com").replace(/\/$/, "");
@@ -26,8 +35,7 @@ const allRoutes = [
   "/",
   ...servicePaths,
   "/studio",
-  "/journal",
-  ...journalPosts,
+  ...draftRoutes,
   "/enquire",
   "/enquire/thank-you",
   "/work",

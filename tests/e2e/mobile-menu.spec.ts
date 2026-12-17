@@ -41,7 +41,6 @@ test.describe("mobile menu @mobile", () => {
   test("every menu link navigates and closes the menu", async ({ page }) => {
     const cases: [string, RegExp, string][] = [
       ["Studio", /\/studio$/, "h1"],
-      ["Journal", /\/journal$/, "h1"],
       ["Enquire", /\/enquire$/, "h1"],
       ["Work", /\/work$/, "h1"],
       ["Interior Design", /\/interior-design$/, "h1"],
@@ -61,11 +60,11 @@ test.describe("mobile menu @mobile", () => {
   });
 
   test("close button and logo work; menu shows contact details", async ({ page }) => {
-    await page.goto("/journal");
+    await page.goto("/studio");
     await page.getByRole("button", { name: "Menu" }).tap();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("link", { name: "0208 036 1217" })).toHaveAttribute("href", "tel:+442080361217");
-    await expect(dialog.getByRole("link", { name: "Journal", exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(dialog.getByRole("link", { name: "Studio", exact: true })).toHaveAttribute("aria-current", "page");
     await dialog.getByRole("button", { name: "Close" }).tap();
     await expect(dialog).toBeHidden();
 

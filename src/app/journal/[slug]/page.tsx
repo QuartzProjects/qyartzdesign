@@ -39,7 +39,7 @@ export default async function PostPage({ params }: Props) {
   const post = await getPost(slug);
   if (!post) notFound();
 
-  const Content = await loadPostContent(post.slug);
+  const Content = await loadPostContent(post);
   const posts = await getPosts();
   const index = posts.indexOf(post);
   const newer = posts[index - 1];

@@ -1,13 +1,16 @@
 import type { MetadataRoute } from "next";
 
-import { getPosts } from "@/lib/journal";
+import { getPublishedPosts } from "@/lib/journal";
 import { projects } from "@/lib/projects";
 import { services } from "@/lib/services";
 import { siteUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const pages = ["", ...services.map((s) => s.href), "/work", "/studio", "/journal", "/enquire"].map((path) => ({
+  const posts = await getPublishedPosts();
+  // The Journal is listed only once a post has been published.
+  const journalIndex = posts.length > 0 ? ["/journal"] : [];
+  const pages = ["", ...services.map((s) => s.href), "/work", "/studio", ...journalIndex, "/enquire"].map((path) => ({
     url: `${base}${path}`,
     changeFrequency: "monthly" as const,
     priority: path === "" ? 1 : 0.7,
@@ -18,9 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
   // Drafts are noindex, so they stay out of the sitemap even where they are shown.
-  const journal = (await getPosts())
-    .filter((post) => !post.draft)
-    .map((post) => ({
+  const journal = posts.map((post) => ({
       url: `${base}/journal/${post.slug}`,
       lastModified: post.updated ?? post.date,
       changeFrequency: "yearly" as const,

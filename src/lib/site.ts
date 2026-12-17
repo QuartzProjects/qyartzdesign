@@ -81,7 +81,5 @@ export const navLeft: (NavItem | typeof SERVICES_MENU)[] = [
   { label: "Studio", href: "/studio" },
 ];
 
-export const navRight: NavItem[] = [
-  { label: "Journal", href: "/journal" },
-  { label: "Enquire", href: "/enquire" },
-];
+// The Journal is linked from the footer once a post is published (see SiteFooter).
+export const navRight: NavItem[] = [{ label: "Enquire", href: "/enquire" }];
