@@ -90,8 +90,12 @@ export function ServicePage({ service }: { service: Service }) {
   return (
     <>
       <JsonLd data={jsonLd} />
-      {/* TODO(phase 2.2): Home / Services / this service, once the services page exists. */}
-      <Breadcrumbs trail={[{ name: service.title, href: service.href }]} />
+      <Breadcrumbs
+        trail={[
+          { name: "Services", href: "/services" },
+          { name: service.title, href: service.href },
+        ]}
+      />
 
       <section className="page-intro wrap" aria-labelledby="service-heading">
         <span className="eyebrow">

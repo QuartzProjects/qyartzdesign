@@ -40,6 +40,7 @@ export const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://designbyquartz
 
 const allRoutes = [
   "/",
+  "/services",
   ...servicePaths,
   "/studio",
   ...draftRoutes,

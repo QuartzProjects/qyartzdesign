@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getPublishedPosts();
   // The Journal is listed only once a post has been published.
   const journalIndex = posts.length > 0 ? ["/journal"] : [];
-  const pages = ["", ...offeredServices().map((s) => s.href), "/work", "/studio", ...journalIndex, "/enquire"].map((path) => ({
+  const pages = ["", "/services", ...offeredServices().map((s) => s.href), "/work", "/studio", ...journalIndex, "/enquire"].map((path) => ({
     url: `${base}${path}`,
     changeFrequency: "monthly" as const,
     priority: path === "" ? 1 : 0.7,

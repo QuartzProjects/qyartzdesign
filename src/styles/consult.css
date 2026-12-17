@@ -5,6 +5,11 @@
   background: var(--bg-raised);
 }
 
+/* A padded section already leaves the room above. */
+.section + .consult-band {
+  margin-top: 0;
+}
+
 .consult-band__inner {
   display: grid;
   gap: var(--s-7);

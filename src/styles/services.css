@@ -1,0 +1,186 @@
+/* ----- Rebuilt pages: shared head and section heads ------------------------ */
+
+/* The page's intro, left-aligned under the breadcrumbs. */
+.page-head {
+  padding-top: var(--s-4);
+}
+
+.page-head .page-title {
+  max-width: 14em;
+  margin-top: var(--s-4);
+}
+
+.page-head__lede {
+  max-width: 34em;
+  margin-top: var(--s-5);
+}
+
+@media (min-width: 900px) {
+  .page-head {
+    padding-top: var(--s-6);
+  }
+}
+
+.sec-head {
+  display: grid;
+  gap: var(--s-4);
+  margin-bottom: var(--s-7);
+}
+
+.sec-head .section-heading {
+  max-width: 16em;
+  margin-top: var(--s-3);
+}
+
+.sec-head__main > .section-heading:first-child {
+  margin-top: 0;
+}
+
+.sec-head__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  max-width: 30em;
+}
+
+@media (min-width: 900px) {
+  .sec-head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: var(--s-6);
+    margin-bottom: var(--s-8);
+  }
+
+  .sec-head__aside {
+    justify-self: end;
+  }
+}
+
+/* ----- Services page ------------------------------------------------------ */
+
+.finder__list {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.finder-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-6) var(--s-5);
+  border: 1px solid var(--line-soft);
+  transition:
+    border-color 0.3s var(--ease),
+    background-color 0.3s var(--ease);
+}
+
+.finder-card:hover {
+  border-color: var(--gold);
+  background: var(--wash);
+}
+
+.finder-card__title {
+  font-size: var(--t-h3);
+  line-height: 1.2;
+}
+
+.finder-card__title a {
+  color: var(--ink);
+}
+
+.finder-card__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: var(--s-3);
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.finder-card:hover .text-link__arrow,
+.finder-card:focus-within .text-link__arrow {
+  transform: translateX(4px);
+}
+
+@media (min-width: 900px) {
+  .finder__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gutter);
+  }
+
+  .finder-card {
+    min-height: 260px;
+    padding: var(--s-7) var(--s-6);
+  }
+}
+
+.service-group {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.service-group__lede {
+  max-width: 20em;
+  margin-top: var(--s-3);
+}
+
+.service-rows > li {
+  border-top: 1px solid var(--line-faint);
+}
+
+.service-rows > li:last-child {
+  border-bottom: 1px solid var(--line-faint);
+}
+
+.service-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--s-3);
+  padding: var(--s-5) 0;
+}
+
+.service-row__title {
+  font-size: var(--t-h3);
+  line-height: 1.2;
+}
+
+.service-row__title a {
+  color: var(--ink);
+  transition: color 0.25s var(--ease);
+}
+
+.service-row__summary {
+  max-width: 36em;
+  margin-top: var(--s-2);
+}
+
+.service-row__arrow {
+  color: var(--gold);
+  transition: transform 220ms var(--ease);
+}
+
+.service-row:hover .service-row__title a {
+  color: var(--gold);
+}
+
+.service-row:hover .service-row__arrow,
+.service-row:focus-within .service-row__arrow {
+  transform: translateX(4px);
+}
+
+@media (min-width: 900px) {
+  .service-group {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--s-9);
+  }
+
+  .service-row {
+    padding: var(--s-6) 0;
+  }
+}

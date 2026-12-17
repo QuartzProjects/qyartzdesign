@@ -93,7 +93,8 @@ test.describe("links and navigation", () => {
       ["/work/period-office", ["Home", "Work", "Period Office"]],
       ["/studio", ["Home", "Studio"]],
       ["/enquire", ["Home", "Book a consultation"]],
-      [servicePaths[0]!, ["Home", "Interior Design"]],
+      ["/services", ["Home", "Services"]],
+      [servicePaths[0]!, ["Home", "Services", "Interior Design"]],
     ];
     for (const [path, trail] of pages) {
       await page.goto(path);
