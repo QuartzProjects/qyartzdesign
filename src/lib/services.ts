@@ -44,7 +44,8 @@ export type Service = {
   heading: string;
   lede: string;
   /** The page's picture, cropped to a portrait; `position` picks the part to keep. */
-  image: { src: StaticImageData; alt: string; position?: string };
+  /** `render` marks a 3D visualisation, which is tagged as one wherever it is shown. */
+  image: { src: StaticImageData; alt: string; position?: string; render?: boolean };
   /** "Who it's for": three kinds of client. */
   audience: { title: string; text: string }[];
   included: { title: string; text: string }[];
@@ -287,6 +288,7 @@ export const services: Service[] = [
       src: coffeeBarDoorway,
       alt: "A 3D render seen through a white moulded doorway: a coffee bar with a fluted walnut counter, brass stools, shelves of cups and two opal pendant lights.",
       position: "50% 50%",
+      render: true,
     },
     audience: [
       {
@@ -380,6 +382,7 @@ export const services: Service[] = [
       src: coffeeBarStair,
       alt: "A 3D render of a coffee bar beside a staircase with lit treads, under three opal pendants, with a water refill station set into walnut panelling.",
       position: "50% 50%",
+      render: true,
     },
     audience: [
       {

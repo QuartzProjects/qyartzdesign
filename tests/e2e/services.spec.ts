@@ -43,7 +43,7 @@ test.describe("service pages", () => {
 
       // What's included, 3–4 projects, FAQ and a call to action.
       await expect(page.locator(".included__item")).toHaveCount(6);
-      const tiles = await page.locator("section:has(#work-heading) .work-card").count();
+      const tiles = await page.locator("section:has(#work-heading) .tile").count();
       expect(tiles).toBeGreaterThanOrEqual(2);
       expect(tiles).toBeLessThanOrEqual(4);
       const faqs = page.locator(".faq__item");
@@ -104,17 +104,19 @@ test.describe("service pages", () => {
   });
 
   test("home page service cards link to their pages, across the whole card", async ({ page }) => {
+    // Three Design services, then Build as one card that leads to that group of the hub.
+    const paths = ["/interior-design", "/retail-commercial", "/3d-design", "/services#build"];
     await page.goto("/");
-    const cards = page.locator(".service--link");
-    await expect(cards).toHaveCount(servicePaths.length);
-    for (const [i, path] of servicePaths.entries()) {
+    const cards = page.locator(".service-card");
+    await expect(cards).toHaveCount(paths.length);
+    for (const [i, path] of paths.entries()) {
       await page.goto("/");
-      const card = page.locator(".service--link").nth(i);
+      const card = page.locator(".service-card").nth(i);
       await expect(card.getByRole("link")).toHaveAttribute("href", path);
-      // Click on the summary text, not the title: the whole card is the target. The
-      // stretched link sits over the text, so click by position the way a person would.
+      // Click on the picture, not the title: the whole card is the target. The
+      // stretched link sits over it, so click by position the way a person would.
       await card.scrollIntoViewIfNeeded();
-      const box = (await card.locator(".service__summary").boundingBox())!;
+      const box = (await card.locator(".service-card__frame").boundingBox())!;
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await expect(page).toHaveURL(new RegExp(`${path}$`));
     }

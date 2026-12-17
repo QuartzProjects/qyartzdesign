@@ -49,7 +49,7 @@ export function WorkIndex({ filters }: { filters: WorkFilter[] }) {
     };
 
     // The tiles glide to their new places (each has its own view-transition
-    // name while filtering; see .work-grid[data-filtering] in globals.css).
+    // name while filtering; see [data-filtering] .tile in portfolio.css).
     const grid = gridRef.current;
     const motionOk = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (grid && motionOk && typeof document.startViewTransition === "function") {
@@ -92,7 +92,7 @@ export function WorkIndex({ filters }: { filters: WorkFilter[] }) {
         {announcement}
       </p>
       <div ref={gridRef}>
-        <WorkGrid items={projects} columns={3} showLabel filter={filter?.key ?? null} preloadFirst />
+        <WorkGrid items={projects} columns={3} filter={filter?.key ?? null} preloadFirst />
       </div>
     </>
   );

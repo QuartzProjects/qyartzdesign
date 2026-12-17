@@ -122,7 +122,8 @@
   background: var(--bg-raised);
 }
 
-.section + .section:not(.section--raised, .cream-band) {
+/* Two sections of the page colour in a row are parted by a hairline. */
+.section:not(.section--raised, .cream-band) + .section:not(.section--raised, .cream-band) {
   border-top: 1px solid var(--line-faint);
 }
 

@@ -164,7 +164,7 @@ export function ServicePage({ service }: { service: Service }) {
             More in the portfolio
           </Link>
         </div>
-        <WorkGrid items={tiles} columns={tiles.length === 3 ? 3 : 4} showLabel />
+        <WorkGrid items={tiles} columns={tiles.length === 3 ? 3 : 4} />
       </section>
 
       <section className="faq wrap" aria-labelledby="faq-heading">

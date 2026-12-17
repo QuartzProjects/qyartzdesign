@@ -114,7 +114,7 @@ test.describe("links and navigation", () => {
 
   test("calls to action lead to the enquiry form", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Begin your project" }).click();
+    await page.locator(".hero").getByRole("link", { name: "Book a consultation" }).click();
     await expect(page).toHaveURL(/\/enquire$/);
     await page.goBack();
     await page.locator(".consult-band").getByRole("link", { name: /Book a consultation/ }).click();
@@ -222,13 +222,13 @@ test.describe("links and navigation", () => {
   test("hover states respond", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
-    const card = page.locator(".work-card__link").first();
+    const card = page.locator(".tile__link").first();
     const img = card.locator("img");
     await card.hover();
     await expect
       .poll(async () => img.evaluate((el) => getComputedStyle(el).transform))
       .not.toBe("none");
-    const button = page.getByRole("link", { name: "Begin your project" });
+    const button = page.locator(".hero").getByRole("link", { name: "Book a consultation" });
     const before = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
     await button.hover();
     await expect.poll(async () => button.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(before);

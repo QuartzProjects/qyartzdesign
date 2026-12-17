@@ -124,9 +124,9 @@ test.describe("SEO, sharing and headers", () => {
 
   test("images are served responsively in modern formats", async ({ page }) => {
     await page.goto("/");
-    const lazy = await page.locator(".work-card img").first().getAttribute("loading");
+    const lazy = await page.locator(".tile img").first().getAttribute("loading");
     expect(lazy).toBe("lazy");
-    const card = page.locator(".work-card img").first();
+    const card = page.locator(".tile img").first();
     await card.scrollIntoViewIfNeeded();
     await expect(card).toHaveAttribute("srcset", /w,/);
     const type = await card.evaluate(async (img: HTMLImageElement) => {
@@ -138,7 +138,7 @@ test.describe("SEO, sharing and headers", () => {
 
     // On the portfolio the first tile is the largest thing in view on a phone, so it loads first.
     await page.goto("/work");
-    const tiles = page.locator(".work-card img");
+    const tiles = page.locator(".tile img");
     await expect(tiles.first()).toHaveAttribute("fetchpriority", "high");
     expect(await tiles.first().getAttribute("loading")).not.toBe("lazy");
     await expect(tiles.nth(1)).toHaveAttribute("loading", "lazy");
