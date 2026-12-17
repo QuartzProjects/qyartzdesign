@@ -117,7 +117,7 @@ export default async function PostPage({ params }: Props) {
             fetchPriority="high"
             placeholder="blur"
             quality={85}
-            sizes="(min-width: 1440px) 1296px, 90vw"
+            sizes="(min-width: 1440px) 1376px, 92vw"
             style={{ objectPosition: post.coverPosition }}
           />
         </figure>

@@ -116,7 +116,7 @@ export function ServicePage({ service }: { service: Service }) {
               quality={85}
               // The first image is the largest thing on screen: fetch it first.
               {...(i === 0 ? { preload: true, fetchPriority: "high" as const } : { loading: "eager" as const })}
-              sizes={hero.length > 1 ? "(min-width: 900px) 30vw, (min-width: 600px) 31vw, 90vw" : "(min-width: 1440px) 1296px, 90vw"}
+              sizes={hero.length > 1 ? "(min-width: 900px) 30vw, (min-width: 600px) 31vw, 90vw" : "(min-width: 1440px) 1376px, 92vw"}
               style={position ? { objectPosition: position } : undefined}
             />
           </div>

@@ -54,7 +54,7 @@ export default function StudioPage() {
           alt="A warmly lit bar and dining room with a curved stone bar, a pale banquette and brass wall lights."
           fill
           placeholder="blur"
-          sizes="(min-width: 1440px) 1296px, 90vw"
+          sizes="(min-width: 1440px) 1376px, 92vw"
           style={{ objectPosition: "50% 62%" }}
         />
       </div>

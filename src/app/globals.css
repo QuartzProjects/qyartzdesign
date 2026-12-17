@@ -13,6 +13,7 @@
  * this file, directly below.
  */
 @import "../styles/base.css";
+@import "../styles/type.css";
 @import "../styles/controls.css";
 @import "../styles/header.css";
 @import "../styles/home.css";
@@ -57,6 +58,15 @@
   --shadow: rgb(0 0 0 / 0.45);
   --lightbox-scrim: rgb(16 12 8 / 0.94);
 
+  /*
+   * The cream band: aliases of the colours above, never new values. One band per page at
+   * most. Body text on it is 14:1, accents 4.5:1; --gold-deep on cream (2.7:1) is decoration only.
+   */
+  --paper: var(--ink);
+  --on-paper: var(--bg);
+  --on-paper-soft: var(--bg-raised);
+  --on-paper-accent: var(--rule);
+
   /* Print */
   --print-paper: #fff;
   --print-ink: #000;
@@ -64,8 +74,38 @@
   --font-serif: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
   --font-sans: "Jost", "Futura", "Avenir Next", system-ui, sans-serif;
 
-  /* Wide frame (header, hero image) and content column (everything else). */
-  --frame: min(100% - 2 * max(20px, 5vw), 1296px);
+  /* Type scale. Sizes with a range scale with the window between their limits. */
+  --t-display: clamp(50px, 7.4vw, 112px); /* the home page's hero heading only */
+  --t-h1: clamp(44px, 5.4vw, 80px);
+  --t-h2: clamp(34px, 3.7vw, 56px);
+  --t-h3: clamp(24px, 2vw, 30px);
+  --t-statement: clamp(26px, 2.7vw, 40px);
+  --t-lede: clamp(17px, 1.3vw, 19px);
+  --t-body: 16px; /* 17px from 900px */
+  --t-small: 15px;
+  --t-meta: 13px;
+  --t-eyebrow: 12px;
+  --t-label: 12.5px; /* buttons, navigation and text links */
+
+  /* Spacing, on an 8-point scale. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  --s-11: 160px;
+  --section-pad: clamp(80px, 9vw, 144px);
+  --gutter: clamp(16px, 1.8vw, 24px);
+  --measure: 38em;
+  --radius: 2px; /* buttons and fields only; pictures are square-cornered */
+
+  /* Wide frame (header, hero pictures) and content column (everything else). */
+  --frame: min(100% - 2 * max(20px, 4vw), 1376px);
   --column: min(100% - 2 * max(20px, 5.5vw), 1280px);
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -78,6 +118,7 @@
 
 @media (min-width: 900px) {
   :root {
+    --t-body: 17px;
     --header-h: 118px;
     --lb-panel-shift: 32px 0;
   }

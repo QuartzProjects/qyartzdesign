@@ -213,11 +213,6 @@
   scroll-margin-top: 24px;
 }
 
-.section-heading {
-  font-size: clamp(38px, 3.75vw, 54px);
-  line-height: 1.1;
-}
-
 .work-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -84,8 +84,9 @@ test.describe("layout holds at every size", () => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const hero = await page.locator(".hero__media").boundingBox();
-    expect(Math.round(hero!.width)).toBe(1296);
-    expect(Math.round(hero!.height)).toBe(620);
+    // The wide frame is the window less 4vw a side (57.6px at 1440), up to 1376px.
+    expect(Math.round(hero!.width)).toBe(1325);
+    expect(Math.round(hero!.height)).toBe(634);
     const cards = page.locator(".work-card__link");
     await expect(cards).toHaveCount(4);
     const first = await cards.first().boundingBox();
@@ -96,6 +97,6 @@ test.describe("layout holds at every size", () => {
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(bg).toBe("rgb(30, 25, 18)");
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    expect(Math.abs(height - 2733)).toBeLessThanOrEqual(6);
+    expect(Math.abs(height - 2748)).toBeLessThanOrEqual(6);
   });
 });

@@ -77,7 +77,7 @@ export default async function ProjectPage({ params }: Props) {
                 fetchPriority="high"
                 placeholder="blur"
                 quality={85}
-                sizes={portrait(image) ? "(min-width: 900px) 760px, 90vw" : "(min-width: 1440px) 1296px, 90vw"}
+                sizes={portrait(image) ? "(min-width: 900px) 760px, 90vw" : "(min-width: 1440px) 1376px, 92vw"}
               />
             </span>
             <span className="project-media__hint">

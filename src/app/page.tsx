@@ -35,7 +35,7 @@ export default function HomePage() {
           <HeroPicture
             fallback={heroImage}
             alt="An evening bar and dining room: a curved stone bar with a brass trim, a pale upholstered banquette, marble café tables and warm wall lights."
-            sizes="(min-width: 1440px) 1296px, 90vw"
+            sizes="(min-width: 1440px) 1376px, 92vw"
           />
         </div>
       </section>
