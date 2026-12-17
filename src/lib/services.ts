@@ -304,7 +304,7 @@ export const services: Service[] = [
         text: "Photoreal renders of your own designs, modelled from your drawings.",
       },
     ],
-    relatedProjects: ["hostel-coffee-bar", "hostel-corridor-bar"],
+    relatedProjects: ["hostel-coffee-bar", "hostel-corridor-bar", "tech-accessories-store"],
     included: [
       {
         title: "Photoreal renders",

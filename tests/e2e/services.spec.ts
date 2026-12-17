@@ -37,26 +37,27 @@ test.describe("service pages", () => {
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${path}$`));
 
       // Hero image is fetched first and never lazy.
-      const hero = page.locator(".service-media img").first();
+      const hero = page.locator(".service-hero__media img").first();
       await expect(hero).toHaveAttribute("fetchpriority", "high");
       expect(await hero.getAttribute("loading")).not.toBe("lazy");
 
-      // What's included, 3–4 projects, FAQ and a call to action.
+      // Who it's for, what's included, the process, 2–3 projects, FAQ and a call to action.
+      await expect(page.locator(".audience__item")).toHaveCount(3);
       await expect(page.locator(".included__item")).toHaveCount(6);
+      await expect(page.locator(".cream-band .process-steps__step")).toHaveCount(5);
       const tiles = await page.locator("section:has(#work-heading) .tile").count();
       expect(tiles).toBeGreaterThanOrEqual(2);
-      expect(tiles).toBeLessThanOrEqual(4);
+      expect(tiles).toBeLessThanOrEqual(3);
       const faqs = page.locator(".faq__item");
       expect(await faqs.count()).toBeGreaterThanOrEqual(4);
+      await expect(faqs.first()).toHaveAttribute("open", "");
       await expect(page.locator(".consult-band .button--solid")).toHaveAttribute("href", `/enquire?type=${want.type}`);
-      await expect(page.getByRole("link", { name: "Begin your project" })).toHaveAttribute(
+      await expect(page.locator(".service-hero").getByRole("link", { name: "Book a consultation" })).toHaveAttribute(
         "href",
         `/enquire?type=${want.type}`,
       );
-
-      // The other services in its group (Design or Build) are one click away.
-      const related = page.getByRole("navigation", { name: "Also from the studio" }).getByRole("link");
-      expect(await related.count()).toBeGreaterThanOrEqual(1);
+      // No guide price is shown until one is set.
+      await expect(page.locator(".from-price")).toHaveCount(0);
 
       const nodes = await structuredData(page);
       const service = nodes.find((n) => n["@type"] === "Service")!;
@@ -85,9 +86,11 @@ test.describe("service pages", () => {
 
   test("FAQ answers open and close by mouse and keyboard", async ({ page }) => {
     await page.goto("/interior-design");
-    const first = page.locator(".faq__item").first();
-    const question = first.locator("summary");
-    const answer = first.locator(".faq__answer");
+    // The first answer starts open; the rest start closed.
+    await expect(page.locator(".faq__item").first().locator(".faq__answer")).toBeVisible();
+    const second = page.locator(".faq__item").nth(1);
+    const question = second.locator("summary");
+    const answer = second.locator(".faq__answer");
     await expect(answer).toBeHidden();
     await question.click();
     await expect(answer).toBeVisible();
@@ -97,7 +100,7 @@ test.describe("service pages", () => {
     await page.keyboard.press("Enter");
     await expect(answer).toBeVisible();
     // Several answers can be open at once.
-    await page.locator(".faq__item").nth(1).locator("summary").click();
+    await page.locator(".faq__item").nth(2).locator("summary").click();
     await expect(answer).toBeVisible();
     const box = await question.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);

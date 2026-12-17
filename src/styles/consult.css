@@ -10,6 +10,11 @@
   margin-top: 0;
 }
 
+/* After another raised section (the questions), a hairline keeps the two apart. */
+.section--raised + .consult-band {
+  border-top: 1px solid var(--line-faint);
+}
+
 .consult-band__inner {
   display: grid;
   gap: var(--s-7);

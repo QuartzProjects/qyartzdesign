@@ -75,13 +75,12 @@ test.describe("project lightbox", () => {
     await page.locator(".tile__link[data-lightbox='hostel-coffee-bar']").click();
     await expect(dialog).toBeVisible();
     const current = dialog.locator(".lightbox__thumb[aria-current='true']");
-    await expect(current).toHaveAccessibleName("Image 1 of 3");
+    // The page's hero is this project's cover, so its tile shows (and opens at) the second picture.
+    await expect(current).toHaveAccessibleName("Image 2 of 3");
 
     await page.keyboard.press("ArrowRight");
-    await expect(current).toHaveAccessibleName("Image 2 of 3");
-    await expect(page).toHaveURL(/\/work\/hostel-coffee-bar$/);
-    await dialog.getByRole("button", { name: "Next image" }).click();
     await expect(current).toHaveAccessibleName("Image 3 of 3");
+    await expect(page).toHaveURL(/\/work\/hostel-coffee-bar$/);
 
     // Past the last picture, on to the next project in the grid.
     await page.keyboard.press("ArrowRight");
@@ -94,14 +93,16 @@ test.describe("project lightbox", () => {
 
     await dialog.getByRole("button", { name: "Image 1 of 3" }).click();
     await expect(current).toHaveAccessibleName("Image 1 of 3");
+    await dialog.getByRole("button", { name: "Next image" }).click();
+    await expect(current).toHaveAccessibleName("Image 2 of 3");
 
-    // The project pager follows the grid's order: 3D page shows four projects.
+    // The project pager follows the grid's order, and wraps: the 3D page shows three projects.
     await expect(dialog.locator(".lightbox__count")).toContainText("01");
     await dialog.getByRole("button", { name: /Next project/ }).click();
     await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Hostel Corridor Bar");
     await dialog.getByRole("button", { name: /Previous project/ }).click();
     await dialog.getByRole("button", { name: /Previous project/ }).click();
-    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Boutique Fit-Out");
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Tech Accessories Store");
 
     // One history entry however far you browse: Back closes the box.
     await page.goBack();
@@ -367,7 +368,7 @@ test.describe("portfolio", () => {
 
   test("service pages link to their filtered portfolio", async ({ page }) => {
     await page.goto("/retail-commercial");
-    await page.getByRole("link", { name: "More in the portfolio" }).click();
+    await page.locator("#work").getByRole("link", { name: /All projects/ }).click();
     await expect(page).toHaveURL(/\/work\?filter=retail-commercial$/);
     await expect(page.locator(".tile:visible")).toHaveCount(4);
   });
