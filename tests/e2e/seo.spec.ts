@@ -43,8 +43,9 @@ test.describe("SEO, sharing and headers", () => {
     }
   });
 
-  test("a 404 has no canonical link", async ({ page }) => {
+  test("a 404 says so in its title and has no canonical link", async ({ page }) => {
     await page.goto("/not-a-page");
+    await expect(page).toHaveTitle("Page not found · Quartz Projects");
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     expect(await robotsMeta(page)).toContain("noindex");
   });

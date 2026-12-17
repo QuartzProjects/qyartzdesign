@@ -373,7 +373,7 @@ export const services: Service[] = [
     seo: {
       title: "FF&E Specification in London & the South East",
       description:
-        "Furniture, fixtures and equipment specified for homes, hospitality and workplaces in London and the South East: selection, schedules and bespoke pieces, seen in 3D first.",
+        "Furniture, fixtures and equipment for homes, hospitality and workplaces in London and the South East: selection, schedules and bespoke pieces, seen in 3D first.",
       serviceType: "FF&E specification",
     },
     heading: "Every chair, lamp and *fitting*, specified.",

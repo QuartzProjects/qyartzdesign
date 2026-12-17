@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "Accessibility",
+  title: "Accessibility statement",
   description: `How the ${site.name} website is built to be usable by everyone, the standard it aims for, and how to tell us about a problem.`,
   path: "/accessibility",
 });

@@ -18,7 +18,7 @@ import { coverSizes } from "@/lib/sizes";
 const description = `${site.name} is an interior design and build studio for homes, shops, hospitality and workplaces across ${site.area}, with photoreal 3D at every stage.`;
 
 export const metadata = pageMetadata({
-  title: "Studio",
+  title: "About the studio",
   description,
   path: "/studio",
 });

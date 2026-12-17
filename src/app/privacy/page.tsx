@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "Privacy",
+  title: "Privacy notice",
   description: `How ${site.name} uses the details you send through this website, who handles them, and your rights over them.`,
   path: "/privacy",
 });
