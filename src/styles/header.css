@@ -77,9 +77,12 @@ html {
   line-height: 1;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  transition: color 0.25s var(--ease);
+  transition:
+    color var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
 }
 
+/* The hover line draws in from the left and leaves to the right, the way the eye reads. */
 .nav-link::after {
   content: "";
   position: absolute;
@@ -89,8 +92,28 @@ html {
   height: 1px;
   background: currentColor;
   transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.42s var(--ease-luxe);
+}
+
+.nav-link:hover::after {
+  transform: scaleX(1);
   transform-origin: left;
-  transition: transform 0.35s var(--ease);
+}
+
+/* The page you're on: gold, with a small dot under the middle, so the line stays free for hover. */
+.nav-link::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.09em);
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--gold);
+  scale: 0;
+  transition: scale var(--dur-fast) var(--ease-luxe);
 }
 
 .nav-link:hover,
@@ -98,9 +121,15 @@ html {
   color: var(--gold);
 }
 
-.nav-link:hover::after,
-.nav-link[aria-current="page"]::after {
-  transform: scaleX(1);
+.nav-link[aria-current="page"]::before {
+  scale: 1;
+}
+
+/* Hovering one link quiets the others in its group (0.6 keeps them above 4.5:1). */
+@media (hover: hover) {
+  .nav-list:has(.nav-link:hover) .nav-link:not(:hover) {
+    opacity: 0.6;
+  }
 }
 
 .nav-phone {
@@ -305,8 +334,8 @@ html:not(.js) .menu-toggle--static {
   color: var(--gold);
 }
 
-.nav-services__toggle.is-current::after {
-  transform: scaleX(1);
+.nav-services__toggle.is-current::before {
+  scale: 1;
 }
 
 .nav-services__caret {
@@ -567,7 +596,7 @@ html.menu-open body {
 
   .mobile-menu:not([hidden]) .mobile-menu__body > * {
     animation: rise 0.5s var(--ease) both;
-    animation-delay: calc(60ms + var(--i, 0) * 50ms);
+    animation-delay: calc(60ms + var(--i, 0) * 45ms);
   }
 }
 

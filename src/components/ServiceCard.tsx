@@ -30,7 +30,7 @@ export function ServiceCard({
   image: { src: StaticImageData; alt: string; position?: string; render?: boolean };
 }) {
   return (
-    <li className="service-card card">
+    <li className="service-card card" data-cursor="Explore">
       <div className="service-card__frame">
         <Image
           src={image.src}

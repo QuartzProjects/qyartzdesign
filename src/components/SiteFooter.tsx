@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import logoLockup from "@/assets/logo-lockup.png";
+import { CopyEmail } from "@/components/CopyEmail";
 import { getPublishedPosts } from "@/lib/journal";
 import { offeredServices } from "@/lib/services";
 import { consultation, site } from "@/lib/site";
@@ -42,7 +43,9 @@ export async function SiteFooter() {
           <ul>
             {offeredServices().map((service) => (
               <li key={service.key}>
-                <Link href={service.href}>{service.title}</Link>
+                <Link href={service.href}>
+                  <span className="line-draw">{service.title}</span>
+                </Link>
               </li>
             ))}
           </ul>
@@ -55,7 +58,9 @@ export async function SiteFooter() {
           <ul>
             {studioLinks.map((link) => (
               <li key={link.href}>
-                <Link href={link.href}>{link.label}</Link>
+                <Link href={link.href}>
+                  <span className="line-draw">{link.label}</span>
+                </Link>
               </li>
             ))}
           </ul>
@@ -65,16 +70,18 @@ export async function SiteFooter() {
           <h2 className="site-footer__heading">Contact</h2>
           <ul>
             <li>
-              <a href={site.phone.href}>{site.phone.display}</a>
+              <a href={site.phone.href}>
+                <span className="line-draw">{site.phone.display}</span>
+              </a>
             </li>
-            <li>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
+            <li className="site-footer__email">
+              <CopyEmail email={site.email} />
             </li>
             <li className="site-footer__area">{site.area}</li>
             {site.socials.map((social) => (
               <li key={social.href}>
                 <a href={social.href} rel="me noopener" target="_blank">
-                  {social.label}
+                  <span className="line-draw">{social.label}</span>
                   <span className="visually-hidden"> (opens in a new tab)</span>
                 </a>
               </li>
@@ -93,13 +100,23 @@ export async function SiteFooter() {
         <nav aria-label="Legal">
           <ul className="site-footer__legal">
             <li>
-              <Link href="/privacy">Privacy</Link>
+              <Link href="/privacy">
+                <span className="line-draw">Privacy</span>
+              </Link>
             </li>
             <li>
-              <Link href="/accessibility">Accessibility</Link>
+              <Link href="/accessibility">
+                <span className="line-draw">Accessibility</span>
+              </Link>
             </li>
           </ul>
         </nav>
+        <a className="back-to-top" href="#top">
+          <span className="line-draw">Back to top</span>
+          <span className="back-to-top__arrow" aria-hidden="true">
+            ↑
+          </span>
+        </a>
       </div>
     </footer>
   );

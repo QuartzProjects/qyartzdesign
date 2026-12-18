@@ -139,7 +139,7 @@ npm run build && npm start
   state of the enquiry form, on a phone and a desktop. Links inside a sentence get
   their extra height from invisible padding, so the text doesn't move (see "Tap
   targets" in `src/styles/controls.css`).
-- **Header.** It condenses once the page has scrolled 80px, slides away while you scroll
+- **Header.** It condenses once the page has scrolled 40px, slides away while you scroll
   down and comes back on any scroll up. It stays put while a menu is open, while someone
   is typing in a form, and when a keyboard user tabs into it. Its height is reserved in
   the page, so nothing below it moves.
@@ -149,13 +149,21 @@ npm run build && npm start
 - **Motion.** Nothing is animated in step with scrolling. With "reduce motion" switched
   on, the header and menus change at once, the portfolio filter changes at once, and
   the lightbox only fades.
+- **Pointer effects.** With a mouse or trackpad, and motion allowed, a custom cursor
+  replaces the system one (a dot and a ring that becomes a "View" disc over pictures,
+  set by `data-cursor="Label"`), a soft glow follows the pointer, buttons marked
+  `data-magnetic` lean towards it and cards in a `data-spotlight` group catch its light
+  at their edges. Text fields keep the normal text cursor. Touch screens and reduced
+  motion get none of this. The code is `src/components/PointerEffects.tsx` and
+  `src/styles/pointer.css`; the colours are tokens in `globals.css`.
 
 ## Tests
 
 ```bash
 npm run build
 npm run test:e2e                     # Playwright: layout, navigation, menu, portfolio, lightbox,
-                                     # journal, form, API, a11y, tap targets, SEO, motion
+                                     # journal, form, API, a11y, tap targets, SEO, motion,
+                                     # pointer effects
                                      # (as a preview build)
 npm run test:e2e:production          # rebuilds as the live site and checks indexing, robots and drafts
 npm run test:e2e:journal             # rebuilds with the _drafts posts (as drafts) and tests the

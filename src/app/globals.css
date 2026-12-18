@@ -30,6 +30,7 @@
 @import "../styles/portfolio.css";
 @import "../styles/lightbox.css";
 @import "../styles/not-found.css";
+@import "../styles/pointer.css";
 @import "../styles/print.css";
 
 /* Every colour the site uses is defined here, and only here. */
@@ -63,6 +64,15 @@
   --lightbox-scrim: rgb(16 12 8 / 0.94);
   --tag-bg: rgb(20 16 11 / 0.72); /* the scrim colour, for tags set over pictures */
   --header-bg: color-mix(in srgb, var(--bg) 88%, transparent); /* the page colour, see-through */
+
+  /* Pointer effects (PointerEffects.tsx): mouse and trackpad only, never with reduced motion. */
+  --cursor-dot: var(--ink);
+  --cursor-ring: rgb(246 243 238 / 0.28); /* --ink, see-through */
+  --cursor-tint: rgb(233 211 164 / 0.08); /* --gold, see-through */
+  --cursor-glass: rgb(20 16 11 / 0.38); /* the scrim colour, under a blur */
+  --cursor-halo: rgb(20 16 11 / 0.32); /* a dark edge so the cursor still shows over pale photographs */
+  --sheen: rgb(233 211 164 / 0.05); /* the glow that follows the pointer over open page */
+  --grain-opacity: 0.035;
 
   /*
    * The cream band: aliases of the colours above, never new values. One band per page at
@@ -117,6 +127,10 @@
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   /* A long, soft landing for the lightbox: quick to start, slow to settle. */
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Hover lifts, underline draws and the cursor: a quick start and a long, even slow-down. */
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 240ms; /* colour and border changes */
+  --dur-slow: 620ms; /* picture zooms and larger moves */
   /* The header's height at the top of the page, and once the page has scrolled. */
   --header-h: 76px;
   --header-h-condensed: 64px;

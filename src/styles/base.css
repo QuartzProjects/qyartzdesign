@@ -4,10 +4,13 @@
   box-sizing: border-box;
 }
 
+/*
+ * The page colour is set on <body> alone, so the browser paints it across the whole canvas
+ * and the pointer's glow (.sheen in pointer.css, behind everything) can sit above it.
+ */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background: var(--bg);
   color-scheme: dark;
 }
 
@@ -81,6 +84,28 @@ ol {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
   border-radius: 1px;
+}
+
+/* Figures that count or change line up in columns and don't jitter as they change. */
+.lightbox__count,
+.lightbox__index,
+.work-count,
+.from-price__value {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/*
+ * Touch screens have no hover, so a tap answers instead: a light press on buttons and
+ * chips, a brief dim on cards and pictures. Pointer devices keep their hover states.
+ */
+@media (hover: none) {
+  :is(.button, .chip, .text-link):active {
+    scale: 0.98;
+  }
+
+  :is(.card, .tile__link, .case-gallery__link, .next-project__link):active {
+    opacity: 0.86;
+  }
 }
 
 .wrap {

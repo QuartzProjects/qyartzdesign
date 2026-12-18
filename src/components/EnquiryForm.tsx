@@ -195,6 +195,10 @@ export function EnquiryForm({ defaultType = "" }: { defaultType?: string }) {
   if (status.kind === "sent") {
     return (
       <div className="form-done" ref={doneRef} tabIndex={-1} role="status" aria-live="polite">
+        <svg className="done-check" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <circle cx="24" cy="24" r="23" pathLength={1} />
+          <path d="M15 24.5l6 6 12-13" pathLength={1} />
+        </svg>
         <span className="eyebrow">Enquiry sent</span>
         <h2 style={{ marginTop: 18 }}>Thank you, {firstName(status.name)}.</h2>
         <p>

@@ -111,6 +111,68 @@
   margin-inline: -6px;
 }
 
+.back-to-top {
+  gap: 8px;
+}
+
+.back-to-top__arrow {
+  display: inline-block;
+  color: var(--gold);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .back-to-top__arrow {
+    transition: translate 0.32s var(--ease-luxe);
+  }
+
+  .back-to-top:hover .back-to-top__arrow {
+    translate: 0 -3px;
+  }
+}
+
+/* "Email address copied" (CopyEmail.tsx): a note at the foot of the screen, above the phone action bar. */
+.copy-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  z-index: 40;
+  padding: 12px 20px;
+  border: 1px solid var(--line-soft);
+  background: var(--bg-raised);
+  color: var(--gold);
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease);
+}
+
+.copy-toast:empty {
+  visibility: hidden;
+}
+
+.copy-toast[data-shown="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy-toast {
+    transition:
+      opacity 0.2s var(--ease),
+      translate 0.42s var(--ease-luxe);
+    translate: -50% 8px;
+  }
+
+  .copy-toast[data-shown="true"] {
+    translate: -50% 0;
+  }
+}
+
 @media (min-width: 600px) {
   .site-footer__inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -139,6 +201,15 @@
   .site-footer__base {
     justify-content: space-between;
     align-items: center;
+  }
+
+  /* Legal links and Back to top together on the right. */
+  .site-footer__base nav {
+    margin-left: auto;
+  }
+
+  .copy-toast {
+    bottom: 32px;
   }
 }
 
