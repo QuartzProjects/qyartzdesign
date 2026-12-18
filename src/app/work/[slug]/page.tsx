@@ -213,6 +213,7 @@ export default async function ProjectPage({ params }: Props) {
         <div className={`case-hero wrap-wide${heroPortrait ? " case-hero--portrait" : ""}`}>
           <a
             className="case-hero__link"
+            data-cursor="Open"
             href={hero.src.src}
             aria-haspopup="dialog"
             data-lightbox={project.slug}
@@ -291,6 +292,7 @@ export default async function ProjectPage({ params }: Props) {
                 <li key={picture.src.src} className={`case-gallery__item case-gallery__item--${slot}${portraitClass}`}>
                   <a
                     className="case-gallery__link"
+                    data-cursor="Open"
                     href={picture.src.src}
                     aria-haspopup="dialog"
                     data-lightbox={project.slug}
@@ -316,7 +318,7 @@ export default async function ProjectPage({ params }: Props) {
       </article>
 
       <nav className="next-project wrap" aria-label="Next project">
-        <Link className="next-project__link" href={`/work/${next.slug}`} rel="next">
+        <Link className="next-project__link" href={`/work/${next.slug}`} rel="next" data-cursor="Next">
           <span className="next-project__media">
             <Image
               src={nextCover.src}

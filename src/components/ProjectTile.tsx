@@ -43,6 +43,7 @@ export function ProjectTile({
       <Link
         href={`/work/${project.slug}`}
         className="tile__link"
+        data-cursor="View"
         aria-haspopup="dialog"
         data-lightbox={project.slug}
         data-lightbox-image={image}

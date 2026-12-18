@@ -1,0 +1,253 @@
+/* ----- Pointer effects (PointerEffects.tsx) ------------------------------- */
+
+/*
+ * html.has-pointer-fx: a mouse or trackpad, and motion allowed. html.has-cursor: the
+ * pointer has moved at least once, so the drawn cursor stands in for the browser's own.
+ */
+
+/* The browser's cursor gives way to the drawn one, except where typing needs a caret. */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+html.has-cursor
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"]),
+    textarea,
+    select,
+    [contenteditable="true"]
+  ) {
+  cursor: auto !important;
+}
+
+.cursor {
+  display: none;
+}
+
+/* A popover in the top layer, so it stays above the lightbox; reset its default box. */
+.cursor[popover] {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+  pointer-events: none;
+}
+
+.cursor::backdrop {
+  pointer-events: none;
+  background: none;
+}
+
+html.has-cursor .cursor {
+  display: block;
+  transition: opacity var(--dur-fast) var(--ease-luxe);
+}
+
+.cursor[data-visible="false"] {
+  opacity: 0;
+}
+
+.cursor__dot,
+.cursor__ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: translate;
+}
+
+.cursor__dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--cursor-dot);
+  box-shadow: 0 0 0 1px var(--cursor-halo);
+  transition:
+    scale var(--dur-fast) var(--ease-luxe),
+    opacity 180ms var(--ease-luxe);
+}
+
+/* The ring's anchor follows the pointer; the circle inside changes size about its centre. */
+.cursor__ring {
+  width: 0;
+  height: 0;
+}
+
+.cursor__circle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  translate: -50% -50%;
+  border: 1px solid var(--cursor-ring);
+  border-radius: 50%;
+  /* Dark either side of the pale line, so the ring reads over light images as well as the page. */
+  box-shadow:
+    0 0 0 1px var(--cursor-halo),
+    inset 0 0 0 1px var(--cursor-halo);
+  contain: layout paint style;
+  transition:
+    width 0.42s var(--ease-luxe),
+    height 0.42s var(--ease-luxe),
+    background-color var(--dur-fast) var(--ease-luxe),
+    border-color var(--dur-fast) var(--ease-luxe),
+    scale 120ms var(--ease-luxe),
+    opacity 180ms var(--ease-luxe);
+}
+
+.cursor__label {
+  padding-left: 0.2em; /* balances the tracking after the last letter */
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--gold);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-luxe);
+}
+
+/* Over links and buttons: a larger ring with a gold tint; the dot steps back. */
+.cursor[data-state="link"] .cursor__dot {
+  scale: 0.5;
+}
+
+.cursor[data-state="link"] .cursor__circle {
+  width: 52px;
+  height: 52px;
+  border-color: var(--gold);
+  background: var(--cursor-tint);
+}
+
+/* Over a project picture: a frosted disc that names what a click does. */
+.cursor[data-state="view"] .cursor__dot {
+  opacity: 0;
+}
+
+.cursor[data-state="view"] .cursor__circle {
+  width: 76px;
+  height: 76px;
+  border-color: var(--line-strong);
+  background: var(--cursor-glass);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.cursor[data-state="view"] .cursor__label {
+  opacity: 1;
+  transition-delay: 80ms;
+}
+
+/* Over a text field: out of the way of the caret. */
+.cursor[data-state="text"] :is(.cursor__dot, .cursor__circle) {
+  opacity: 0;
+}
+
+/* A press: the ring gives a little, then springs back on release. */
+.cursor[data-pressed="true"] .cursor__circle {
+  scale: 0.84;
+}
+
+/* ----- The glow over open page ------------------------------------------- */
+
+/*
+ * Behind everything (the page's own colour is on <html>), so it only shows where the page
+ * is open: sections with their own colour, pictures and text sit over it.
+ */
+.sheen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 1200px;
+  height: 1200px;
+  margin: -600px 0 0 -600px;
+  background: radial-gradient(circle closest-side, var(--sheen), transparent 65%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-luxe);
+  will-change: translate;
+}
+
+html.has-cursor .sheen {
+  opacity: 1;
+}
+
+/* ----- Film grain ---------------------------------------------------------- */
+
+/* A still, barely-there grain over the whole window, so large dark areas don't look flat. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+/* ----- The pull on the main calls to action -------------------------------- */
+
+/* The script sets `translate`; this lets it ease in and back out. */
+html.has-pointer-fx [data-magnetic] {
+  transition-property: background-color, color, border-color, background-size, translate;
+  transition-duration: var(--dur-fast), var(--dur-fast), var(--dur-fast), 0.32s, 0.45s;
+  transition-timing-function: var(--ease-luxe);
+}
+
+/* ----- Card borders lit from the pointer ----------------------------------- */
+
+/*
+ * Inside a [data-spotlight] group each card's border glows where the pointer is nearest,
+ * so the edges of the neighbouring cards catch the light too. The script sets --mx/--my.
+ */
+html.has-pointer-fx [data-spotlight] > * {
+  position: relative;
+}
+
+html.has-pointer-fx [data-spotlight] > *::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(
+    240px circle at var(--mx, -999px) var(--my, -999px),
+    var(--gold-bright),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-luxe);
+}
+
+html.has-pointer-fx [data-spotlight]:hover > *::before {
+  opacity: 1;
+}
+
+@media print {
+  .cursor,
+  .sheen,
+  .grain {
+    display: none !important;
+  }
+}
