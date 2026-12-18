@@ -149,13 +149,21 @@ npm run build && npm start
 - **Motion.** Nothing is animated in step with scrolling. With "reduce motion" switched
   on, the header and menus change at once, the portfolio filter changes at once, and
   the lightbox only fades.
+- **Pointer effects.** With a mouse or trackpad, and motion allowed, a custom cursor
+  replaces the system one (a dot and a ring that becomes a "View" disc over pictures,
+  set by `data-cursor="Label"`), a soft glow follows the pointer, buttons marked
+  `data-magnetic` lean towards it and cards in a `data-spotlight` group catch its light
+  at their edges. Text fields keep the normal text cursor. Touch screens and reduced
+  motion get none of this. The code is `src/components/PointerEffects.tsx` and
+  `src/styles/pointer.css`; the colours are tokens in `globals.css`.
 
 ## Tests
 
 ```bash
 npm run build
 npm run test:e2e                     # Playwright: layout, navigation, menu, portfolio, lightbox,
-                                     # journal, form, API, a11y, tap targets, SEO, motion
+                                     # journal, form, API, a11y, tap targets, SEO, motion,
+                                     # pointer effects
                                      # (as a preview build)
 npm run test:e2e:production          # rebuilds as the live site and checks indexing, robots and drafts
 npm run test:e2e:journal             # rebuilds with the _drafts posts (as drafts) and tests the
