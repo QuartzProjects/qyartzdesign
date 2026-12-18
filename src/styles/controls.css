@@ -224,6 +224,25 @@
   position: relative;
 }
 
+/*
+ * A line under a link's words that draws in from the left on hover and leaves to the right.
+ * Put the words in a span: <a><span class="line-draw">Work</span></a>.
+ */
+.line-draw {
+  background: linear-gradient(currentColor, currentColor) no-repeat right 0 bottom 0.2em / 0% 1px;
+}
+
+:is(a:hover, a:focus-visible) > .line-draw {
+  background-position: left 0 bottom 0.2em;
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line-draw {
+    transition: background-size 0.42s var(--ease-luxe);
+  }
+}
+
 .stretched::after {
   content: "";
   position: absolute;

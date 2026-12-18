@@ -80,6 +80,20 @@
   background: var(--wash);
 }
 
+/* With a mouse, the card lifts a little as well (the border light is in pointer.css). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .finder-card {
+    transition:
+      border-color 0.3s var(--ease),
+      background-color 0.3s var(--ease),
+      translate var(--dur-slow) var(--ease-luxe);
+  }
+
+  .finder-card:hover {
+    translate: 0 -3px;
+  }
+}
+
 .finder-card__title {
   font-size: var(--t-h3);
   line-height: 1.2;

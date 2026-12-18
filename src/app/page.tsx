@@ -65,10 +65,10 @@ export default function HomePage() {
               Residential, retail and commercial interior design, with photoreal 3D at every stage.
             </p>
             <div className="hero__actions">
-              <Link className="button button--solid" href={consultation.href}>
+              <Link className="button button--solid" href={consultation.href} data-magnetic>
                 {consultation.label}
               </Link>
-              <Link className="text-link" href="/work">
+              <Link className="text-link" href="/work" data-magnetic>
                 View our work{" "}
                 <span className="text-link__arrow" aria-hidden="true">
                   →

@@ -67,7 +67,7 @@ export default function ServicesPage() {
 
       <section className="finder section wrap" aria-labelledby="finder-heading">
         <SectionHead id="finder-heading" eyebrow="Start here" heading="Where does your project *start*?" />
-        <ul className="finder__list">
+        <ul className="finder__list" data-spotlight>
           {starts.map((start) => (
             <li key={start.scope} className="finder-card card">
               <h3 className="finder-card__title">

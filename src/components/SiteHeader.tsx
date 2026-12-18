@@ -238,6 +238,7 @@ export function SiteHeader({
             <Link
               href={consultation.href}
               className="button button--outline button--small"
+              data-magnetic
               aria-current={isCurrent(pathname, consultation.href) ? "page" : undefined}
             >
               {consultation.label}
