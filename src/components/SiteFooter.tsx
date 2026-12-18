@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import logoLockup from "@/assets/logo-lockup.png";
+import { CopyEmail } from "@/components/CopyEmail";
 import { getPublishedPosts } from "@/lib/journal";
 import { offeredServices } from "@/lib/services";
 import { consultation, site } from "@/lib/site";
@@ -73,10 +74,8 @@ export async function SiteFooter() {
                 <span className="line-draw">{site.phone.display}</span>
               </a>
             </li>
-            <li>
-              <a href={`mailto:${site.email}`}>
-                <span className="line-draw">{site.email}</span>
-              </a>
+            <li className="site-footer__email">
+              <CopyEmail email={site.email} />
             </li>
             <li className="site-footer__area">{site.area}</li>
             {site.socials.map((social) => (
@@ -112,6 +111,12 @@ export async function SiteFooter() {
             </li>
           </ul>
         </nav>
+        <a className="back-to-top" href="#top">
+          <span className="line-draw">Back to top</span>
+          <span className="back-to-top__arrow" aria-hidden="true">
+            ↑
+          </span>
+        </a>
       </div>
     </footer>
   );

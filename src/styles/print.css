@@ -8,6 +8,12 @@
   .input {
     border: 1px solid ButtonText;
   }
+
+  /* The gold focus line is a background, which forced colours drop: outline instead. */
+  .input:focus {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 
 @media print {

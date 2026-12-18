@@ -174,18 +174,36 @@
   margin-top: var(--s-2);
 }
 
+.service-row__name {
+  display: inline-block;
+}
+
 .service-row__arrow {
   color: var(--gold);
-  transition: transform 220ms var(--ease);
+  transition:
+    transform 220ms var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
 .service-row:hover .service-row__title a {
   color: var(--gold);
 }
 
+/* The name steps 4px towards the arrow, and the arrow brightens and steps on. */
 .service-row:hover .service-row__arrow,
 .service-row:focus-within .service-row__arrow {
+  color: var(--gold-bright);
   transform: translateX(4px);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .service-row__name {
+    transition: translate 0.42s var(--ease-luxe);
+  }
+
+  .service-row:hover .service-row__name {
+    translate: 4px 0;
+  }
 }
 
 @media (min-width: 900px) {
@@ -428,12 +446,13 @@
   outline-offset: 2px;
 }
 
-/* A plus whose upright turns flat as the answer opens. */
+/* A plus that turns 45° into a cross (×) as the answer opens. */
 .faq__icon {
   position: relative;
   flex: none;
   width: 14px;
   height: 14px;
+  transition: rotate 0.32s var(--ease-luxe);
 }
 
 .faq__icon::before,
@@ -445,15 +464,14 @@
   width: 14px;
   height: 1px;
   background: var(--gold);
-  transition: transform 0.26s var(--ease);
 }
 
 .faq__icon::after {
   transform: rotate(90deg);
 }
 
-.faq__item[open] .faq__icon::after {
-  transform: rotate(0deg);
+.faq__item[open] .faq__icon {
+  rotate: 45deg;
 }
 
 .faq__answer {

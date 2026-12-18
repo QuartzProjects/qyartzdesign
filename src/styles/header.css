@@ -596,7 +596,7 @@ html.menu-open body {
 
   .mobile-menu:not([hidden]) .mobile-menu__body > * {
     animation: rise 0.5s var(--ease) both;
-    animation-delay: calc(60ms + var(--i, 0) * 50ms);
+    animation-delay: calc(60ms + var(--i, 0) * 45ms);
   }
 }
 

@@ -107,7 +107,7 @@ test.describe("Services mega menu", () => {
 });
 
 test.describe("header on scroll", () => {
-  test("condenses after 80px, hides scrolling down, returns on any scroll up, without moving the page", async ({
+  test("condenses after 40px, hides scrolling down, returns on any scroll up, without moving the page", async ({
     page,
   }) => {
     await open(page, "/");
@@ -116,10 +116,10 @@ test.describe("header on scroll", () => {
     expect(Math.round((await bar.boundingBox())!.height)).toBe(104);
     expect(await state(page)).toEqual({ condensed: "false", hidden: "false" });
 
-    await scrollTo(page, 60);
+    await scrollTo(page, 30);
     await expect.poll(() => state(page)).toEqual({ condensed: "false", hidden: "false" });
 
-    await scrollTo(page, 100);
+    await scrollTo(page, 60);
     await expect.poll(() => state(page)).toEqual({ condensed: "true", hidden: "false" });
     await expect.poll(async () => Math.round((await bar.boundingBox())!.height)).toBe(72);
 

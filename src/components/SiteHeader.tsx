@@ -11,7 +11,7 @@ import { MegaMenu, isCurrent, type MenuFeature, type MenuGroup, type MenuService
 import { consultation, navLinks, site } from "@/lib/site";
 
 /** Scrolled this far, the header shrinks; past HIDE_AFTER, scrolling down slides it away. */
-const CONDENSE_AFTER = 80;
+const CONDENSE_AFTER = 40;
 const HIDE_AFTER = 120;
 
 /** Keeps a piece of state in step with the route: it resets when the path changes. */
@@ -35,7 +35,7 @@ function typingIn(element: Element | null) {
  * a full-screen menu (the Call / Book bar sits at the foot of the screen; MobileActionBar).
  *
  * The header's own height is reserved in the page, and the bar inside it is fixed: it
- * condenses after 80px of scrolling, slides away while scrolling down and returns on any
+ * condenses after 40px of scrolling, slides away while scrolling down and returns on any
  * scroll up, without moving the page. It stays put while a menu is open, while focus is in
  * it, and while someone is typing in a form field.
  */

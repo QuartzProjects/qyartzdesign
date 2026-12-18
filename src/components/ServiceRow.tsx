@@ -12,7 +12,8 @@ export function ServiceRow({ service }: { service: Service }) {
       <div className="service-row__body">
         <h3 className="service-row__title">
           <Link href={service.href} className="stretched">
-            {service.title}
+            {/* The name moves on hover, not the link: the link's ::after covers the row. */}
+            <span className="service-row__name">{service.title}</span>
           </Link>
         </h3>
         <p className="service-row__summary">{service.summary}</p>
