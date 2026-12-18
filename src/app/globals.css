@@ -117,6 +117,10 @@
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   /* A long, soft landing for the lightbox: quick to start, slow to settle. */
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Hover lifts, underline draws and the cursor: a quick start and a long, even slow-down. */
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 240ms; /* colour and border changes */
+  --dur-slow: 620ms; /* picture zooms and larger moves */
   /* The header's height at the top of the page, and once the page has scrolled. */
   --header-h: 76px;
   --header-h-condensed: 64px;
